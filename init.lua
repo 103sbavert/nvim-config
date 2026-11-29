@@ -140,7 +140,7 @@ do
     -- See `:help vim.env`
     if vim.fn.executable("nvr") == 1 then
         local visual_cmd = "nvr --remote-tab-silent"
-        local editor_cmd = "nvr --remote-silent -o"
+        local editor_cmd = "nvr --remote-silent -cc 'vsplit'"
         local git_editor =
             "nvr --remote-tab-wait-silent +'setlocal bufhidden=wipe'"
 
