@@ -50,7 +50,7 @@ return {
             { "<leader>b", group = "[b]reakpoints", mode = "n" },
             { "<leader>t", group = "[t]oggle", mode = "n" },
             { "<leader>z", group = "Che[z]moi", mode = "n" },
-            { "<leader>s", group = "[s]earch", mode = { "v", "n" } },
+            { "<leader>p", group = "[p]ickers", mode = { "v", "n" } },
             { "<leader>l", group = "[l]SP", mode = { "v", "n" } },
 
             -- -- `[w]indows` group and mappings

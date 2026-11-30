@@ -132,25 +132,25 @@ return {
         function() Snacks.picker.lsp_outgoing_calls(dropdown_conf) end,
         desc = "Out[g]oing Calls",
     },
-    -- <leader>s group pickers
+    -- <leader>p group pickers
     {
-        "<leader>sr",
+        "<leader>pr",
         function() Snacks.picker.recent() end,
         desc = "[r]ecent Files",
     },
     {
-        "<leader>sw",
+        "<leader>pw",
         function() Snacks.picker.grep_word(dropdown_conf) end,
         desc = "Search Current [w]ord",
         mode = { "n", "v" },
     },
     {
-        "<leader>so",
+        "<leader>po",
         function() Snacks.picker.grep_buffers(dropdown_input_conf) end,
         desc = "Grep [o]pen files",
     },
     {
-        "<leader>sc",
+        "<leader>pc",
         function()
             Snacks.picker.files({
                 cwd = vim.fn.stdpath("config"),
@@ -160,32 +160,32 @@ return {
         desc = "[c]onfig Files",
     },
     {
-        "<leader>sh",
+        "<leader>ph",
         function() Snacks.picker.help() end,
         desc = "[h]elp Tags",
     },
     {
-        "<leader>sk",
+        "<leader>pk",
         function() Snacks.picker.keymaps() end,
         desc = "[k]eymaps",
     },
     {
-        "<leader>sm",
+        "<leader>pm",
         function() Snacks.picker.commands() end,
-        desc = "[m]odule Commands",
+        desc = "User Co[m]mands",
     },
     {
-        "<leader>sd",
+        "<leader>pd",
         function() Snacks.picker.diagnostics(dropdown_conf) end,
         desc = "[d]iagnostics",
     },
     {
-        "<leader>sp",
+        "<leader>pp",
         function() Snacks.picker.pickers() end,
-        desc = "Find [p]ickers",
+        desc = "[p]ickers",
     },
     {
-        "<leader>s.",
+        "<leader>p.",
         function() Snacks.picker.resume() end,
         desc = "[.] Re-open Last Picker",
     },
