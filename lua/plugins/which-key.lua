@@ -51,6 +51,7 @@ return {
             { "<leader>t", group = "[t]oggle", mode = "n" },
             { "<leader>z", group = "Che[z]moi", mode = "n" },
             { "<leader>p", group = "[p]ickers", mode = { "v", "n" } },
+            { "<leader>/", group = "Grep", mode = { "v", "n" } },
             { "<leader>l", group = "[l]SP", mode = { "v", "n" } },
 
             -- -- `[w]indows` group and mappings

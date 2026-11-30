@@ -70,14 +70,25 @@ return {
         desc = "[ ] Recent Files",
     },
     {
-        "<leader>?",
-        function() Snacks.picker.grep(dropdown_input_conf) end,
-        desc = "[?] Grep Workspace",
+        "<leader>/w",
+        function() Snacks.picker.grep_word(dropdown_conf) end,
+        desc = "[w]ord",
+        mode = { "n", "v" },
     },
     {
-        "<leader>/",
+        "<leader>/b",
+        function() Snacks.picker.grep_buffers(dropdown_input_conf) end,
+        desc = "[b]uffers",
+    },
+    {
+        "<leader>/o",
+        function() Snacks.picker.grep(dropdown_input_conf) end,
+        desc = "W[o]rkspace",
+    },
+    {
+        "<leader>//",
         function() Snacks.picker.lines() end,
-        desc = "[/] Grep Buffer",
+        desc = "[/] Current Buffer",
     },
     {
         "<leader>q",
@@ -138,16 +149,7 @@ return {
         function() Snacks.picker.recent() end,
         desc = "[r]ecent Files",
     },
-    {
-        "<leader>pw",
-        function() Snacks.picker.grep_word(dropdown_conf) end,
-        desc = "Search Current [w]ord",
-        mode = { "n", "v" },
     },
-    {
-        "<leader>po",
-        function() Snacks.picker.grep_buffers(dropdown_input_conf) end,
-        desc = "Grep [o]pen files",
     },
     {
         "<leader>pc",
