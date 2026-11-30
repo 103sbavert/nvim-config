@@ -1,48 +1,7 @@
 --- @module "snacks"
---- @type snacks.picker.diagnostics.Config
-local dropdown_layout = {
-    layout = {
-        backdrop = false,
-        row = 1,
-        width = 0.8,
-        min_width = 80,
-        height = 0.8,
-        border = "none",
-        box = "vertical",
-        { win = "preview", title = "{preview}", height = 0.7, border = true },
-        {
-            box = "vertical",
-            border = true,
-            title = "{title} {live} {flags}",
-            title_pos = "center",
-            height = 0.5,
-            { win = "input", height = 1, border = "bottom" },
-            { win = "list", border = "none" },
-        },
-    },
-}
-
---- @type snacks.picker.diagnostics.Config
-local dropdown_conf = {
-    layout = dropdown_layout,
-    focus = "list",
-    show_delay = math.huge,
-    win = {
-        input = { minimal = true },
-        list = { minimal = true },
-    },
-}
-
---- @type snacks.picker.diagnostics.Config
-local dropdown_input_conf = {
-    layout = dropdown_layout,
-    focus = "input",
-    show_delay = math.huge,
-    win = {
-        input = { minimal = true },
-        list = { minimal = true },
-    },
-}
+local utils = require("plugins.snacks_nvim.utils")
+local dropdown_conf = utils.dropdown_conf
+local dropdown_input_conf = utils.dropdown_input_conf
 
 --- @type LazyKeysSpec[]
 return {
