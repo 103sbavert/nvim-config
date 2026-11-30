@@ -139,6 +139,11 @@ return {
         desc = "In[c]oming Calls",
     },
     {
+        "<leader>ld",
+        function() Snacks.picker.diagnostics(dropdown_conf) end,
+        desc = "workspace [d]iagnostics",
+    },
+    {
         "<leader>lg",
         function() Snacks.picker.lsp_outgoing_calls(dropdown_conf) end,
         desc = "Out[g]oing Calls",
@@ -175,16 +180,6 @@ return {
         "<leader>pm",
         function() Snacks.picker.commands() end,
         desc = "User Co[m]mands",
-    },
-    {
-        "<leader>pd",
-        function() Snacks.picker.diagnostics(dropdown_conf) end,
-        desc = "[d]iagnostics",
-    },
-    {
-        "<leader>pp",
-        function() Snacks.picker.pickers() end,
-        desc = "[p]ickers",
     },
     {
         "<leader>p.",
