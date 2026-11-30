@@ -97,11 +97,6 @@ return {
     },
     -- LSP jump bindings
     {
-        "gs",
-        function() Snacks.picker.lsp_symbols(dropdown_input_conf) end,
-        desc = "[g]oto [s]ymbols",
-    },
-    {
         "gd",
         function() Snacks.picker.lsp_definitions(dropdown_conf) end,
         desc = "[g]oto [d]efinition",
@@ -130,8 +125,13 @@ return {
     -- <leader>l LSP group
     {
         "<leader>ls",
+        function() Snacks.picker.lsp_symbols(dropdown_input_conf) end,
+        desc = "[s]ymbols: buffer",
+    },
+    {
+        "<leader>lS",
         function() Snacks.picker.lsp_workspace_symbols(dropdown_input_conf) end,
-        desc = "workspace [s]ymbols",
+        desc = "[S]ymbols: workspace",
     },
     {
         "<leader>lc",
