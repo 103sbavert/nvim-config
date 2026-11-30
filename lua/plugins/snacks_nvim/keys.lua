@@ -28,12 +28,7 @@ return {
         function() Snacks.picker.buffers() end,
         desc = "[ ] Recent Files",
     },
-    {
-        "<leader>/w",
-        function() Snacks.picker.grep_word(dropdown_conf) end,
-        desc = "[w]ord",
-        mode = { "n", "v" },
-    },
+    -- Grep pickets
     {
         "<leader>/b",
         function() Snacks.picker.grep_buffers(dropdown_input_conf) end,
@@ -47,7 +42,14 @@ return {
     {
         "<leader>//",
         function() Snacks.picker.lines() end,
-        desc = "[/] Current Buffer",
+        desc = "Current Buffer",
+    },
+    {
+        "<leader>.",
+        utils.grep_operator,
+        expr = true,
+        desc = "Grep (motion)",
+        mode = { "n", "x" },
     },
     {
         "<leader>q",
