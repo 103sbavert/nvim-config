@@ -150,11 +150,9 @@ return {
     },
     -- <leader>p group pickers
     {
-        "<leader>pr",
-        function() Snacks.picker.recent() end,
-        desc = "[r]ecent Files",
-    },
-    },
+        "<leader>pp",
+        function() Snacks.picker.pickers() end,
+        desc = "[p]ickers",
     },
     {
         "<leader>pc",
@@ -184,7 +182,7 @@ return {
     {
         "<leader>p.",
         function() Snacks.picker.resume() end,
-        desc = "[.] Re-open Last Picker",
+        desc = "[.] Last Picker",
     },
     --- Git pickers
     {
