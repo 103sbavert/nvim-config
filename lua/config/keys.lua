@@ -1,6 +1,7 @@
 -- [[ Basic Keymaps ]]
 -- Basic keymaps (built in vim actions, without any plugin dependency)
 
+--- @type function(modes: string|string[], lhs: string, rhs: string|function, opts?: vim.keymap.set.Opts)
 local map = function(mode, lhs, rhs, opts) vim.keymap.set(mode, lhs, rhs, opts) end
 
 -- Clear highlights on search when pressing <Esc> in normal mode
