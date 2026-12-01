@@ -92,7 +92,7 @@ map(
 -- Move current buffer/window to a new tab
 map(
     { "n", "i", "v", "t" },
-    "<A-t>",
+    "<A-n>",
     function() vim.cmd.wincmd("T") end,
     { silent = true, desc = "Move window to new tab" }
 )
@@ -100,7 +100,7 @@ map(
 -- Close current tab
 map(
     { "n", "i", "v", "t" },
-    "<A-c>",
+    "<A-x>",
     vim.cmd.tabclose,
     { silent = true, desc = "Close current tab" }
 )
