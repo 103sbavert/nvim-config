@@ -67,12 +67,12 @@ map(
     { "i", "n", "c", "v", "o" },
     "<C-]>",
     "<Esc>",
-    { desc = "Exit to Normal mode" }
+    { desc = "Alias for <Esc>", remap = true, silent = true }
 )
 
 -- C-] to exit term mode
 -- Capslock can be mapped to <C-]> using keyd or a similar tool
-map("t", "<C-]>", "<C-\\><C-n>", { desc = "Exit Term Mode" })
+map("t", "<C-]>", "<C-\\><C-n>", { desc = "Exit Term Mode", remap = true })
 
 -- Key binds to navigate between tabs
 map(
