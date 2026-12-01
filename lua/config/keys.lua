@@ -62,15 +62,17 @@ vim.filetype.add({
     },
 })
 
--- Exit to Normal mode
+-- C-] as an alias for Esc
 map(
-    { "i", "c", "v", "o", "t", "l" },
-    "<C-n>",
-    "<C-\\><C-n>",
+    { "i", "n", "c", "v", "o" },
+    "<C-]>",
+    "<Esc>",
     { desc = "Exit to Normal mode" }
 )
 
-map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Exit term mode" })
+-- C-] to exit term mode
+-- Capslock can be mapped to <C-]> using keyd or a similar tool
+map("t", "<C-]>", "<C-\\><C-n>", { desc = "Exit Term Mode" })
 
 -- Key binds to navigate between tabs
 map(
