@@ -50,8 +50,8 @@ return {
 
         local tmux_swap_targets = {
             left = "{left-of}",
-            down = "{bottom-of}",
-            up = "{top-of}",
+            down = "{down-of}",
+            up = "{up-of}",
             right = "{right-of}",
         }
 
@@ -72,7 +72,7 @@ return {
         local function swap_tmux_pane(direction)
             local socket = tmux_socket()
             if not socket then
-                return
+                return false
             end
 
             local edge = tmux_edges[direction]
@@ -92,15 +92,15 @@ return {
             }):wait()
 
             if edge_result.code ~= 0 then
-                return
+                return false
             end
 
-            -- 1 means there is no pane in this direction.
+            -- 1 means the current pane is already on that outer tmux edge.
             if vim.trim(edge_result.stdout or "") == "1" then
-                return
+                return false
             end
 
-            vim.system({
+            local swap_result = vim.system({
                 "tmux",
                 "-S",
                 socket,
@@ -111,6 +111,8 @@ return {
             }, {
                 timeout = 300,
             }):wait()
+
+            return swap_result.code == 0
         end
 
         local function neovim_at_edge(direction)
@@ -143,7 +145,7 @@ return {
                 { desc = "Resize split " .. direction }
             )
 
-            -- M-S-Arrow: swap buffers or tmux panes
+            -- M-S-h/j/k/l: swap buffers or tmux panes
             local swap_key = swap_keys[direction]
 
             vim.keymap.set(modes, swap_key, function()
