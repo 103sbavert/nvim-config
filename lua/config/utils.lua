@@ -25,15 +25,16 @@ M.lsp_diagnostic_glyphs = {
     },
 }
 
---- Resolves the absolute file system path of the current target buffer.
---- @param args table? Optional autocmd event payload parameters containing buffer context.
+--- @alias FileContextOpts { buf?: integer }
+
+--- @param fctx? FileContextOpts Optional context to fetch file name from
 --- @return string? Absolute file path string if valid, otherwise nil.
-function M.get_current_file(args)
-    if not args or not args.buf or args.buf == 0 then
+function M.get_current_file(fctx)
+    if not fctx or not fctx.buf or fctx.buf == 0 then
         return vim.fn.expand("%:p")
     end
 
-    local bufnr = args.buf
+    local bufnr = fctx.buf
     local bufname = vim.fn.fnamemodify(vim.fn.bufname(bufnr), ":p")
 
     if not bufname or bufname == "" then
