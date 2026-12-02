@@ -1,10 +1,39 @@
 local DEFAULT_LOC = "%2l:%-2v"
+local ROOT_STATUSLINE_HI = "%#StatuslineRoot# [root] %*"
 local UT = require("config.utils")
 
 local statusline = require("mini.statusline")
 
 -- Set `use_icons` to true if you have a Nerd Font
 statusline.setup({ use_icons = vim.g.have_nerd_font })
+
+local ok, bamboo = pcall(require, "bamboo.palette")
+if ok and bamboo.vulgaris then
+    vim.api.nvim_set_hl(0, "StatuslineRoot", {
+        fg = bamboo.vulgaris.contrast,
+        bg = bamboo.vulgaris.red,
+        bold = true,
+    })
+else
+    vim.api.nvim_set_hl(0, "StatuslineRoot", { link = "ErrorMsg" })
+end
+
+local orig_section_fileinfo = statusline.section_fileinfo
+
+--- @diagnostic disable-next-line: duplicate-set-field
+statusline.section_fileinfo = function(args)
+    local fileinfo = orig_section_fileinfo(args)
+    local current_buf = (args and args.buf) or vim.api.nvim_get_current_buf()
+
+    if vim.b[current_buf].su_active then
+        if fileinfo == "" then
+            return ROOT_STATUSLINE_HI
+        end
+        return ROOT_STATUSLINE_HI .. " " .. fileinfo
+    end
+
+    return fileinfo
+end
 
 -- Configure the section for cursor location:
 -- default: LINE:COLUMN
@@ -49,7 +78,7 @@ statusline.section_location = function()
         return string.format("%d-%d", s[2], e[2])
     end
 
-    return string.format("%d:%d-%d:%d", s[2], s[3], e[2], e[3])
+    return string.format("%d:%d-%d:%d", s[2], s[3], e[2], s[3])
 end
 
 -- Show a macro-recording indicator in the mode section. Nvim's own

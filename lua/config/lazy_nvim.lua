@@ -1,5 +1,36 @@
 vim.pack.add({ gh("folke/lazy.nvim") })
 
+local su_skip = {
+    ["codediff.nvim"] = true,
+    ["easy-dotnet.nvim"] = true,
+    ["gitsigns.nvim"] = true,
+    ["hererocks"] = true,
+    ["lazygit.nvim"] = true,
+    ["leetcode.nvim"] = true,
+    ["live-preview.nvim"] = true,
+    ["mason-lspconfig.nvim"] = true,
+    ["mason-nvim-dap.nvim"] = true,
+    ["mason-tool-installer.nvim"] = true,
+    ["mason.nvim"] = true,
+    ["mdnotes.nvim"] = true,
+    ["neogit"] = true,
+    ["nvim-chezmoi"] = true,
+    ["nvim-dap"] = true,
+    ["nvim-dap-view"] = true,
+    ["nvim-dap-virtual-text"] = true,
+    ["obsidian.nvim"] = true,
+    ["typst-preview.nvim"] = true,
+}
+
+--- @param self LazyPlugin
+--- @return boolean
+local function default_cond(self)
+    if not vim.g.su_session then
+        return true
+    end
+    return not su_skip[self.name]
+end
+
 local small_plugins = {
     { "windwp/nvim-autopairs", config = true },
     {
@@ -80,13 +111,6 @@ local small_plugins = {
 
 local pseudo_plugins = {
     {
-        name = "config.su",
-        main = "config.su",
-        dir = vim.fn.stdpath("config"),
-        dependencies = { "mini.nvim" },
-        config = true,
-    },
-    {
         name = "config.utils",
         main = "config.utils",
         dir = vim.fn.stdpath("config"),
@@ -102,5 +126,8 @@ require("lazy").setup({
         pseudo_plugins,
         small_plugins,
     },
-    defaults = { lazy = false },
+    defaults = {
+        cond = default_cond,
+        lazy = false,
+    },
 })
