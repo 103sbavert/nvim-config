@@ -90,6 +90,48 @@ vim.api.nvim_create_autocmd("TermOpen", {
     end,
 })
 
+-- Reload tmux config on save when running inside tmux
+if vim.env.TMUX then
+    local tmux_conf = vim.env.TMUX_CONFIG
+        or (
+            (vim.env.XDG_CONFIG_HOME or vim.env.HOME .. "/.config")
+            .. "/tmux/tmux.conf"
+        )
+
+    vim.api.nvim_create_autocmd("BufWritePost", {
+        group = vim.api.nvim_create_augroup(
+            "TmuxReloadOnSave",
+            { clear = true }
+        ),
+        pattern = tmux_conf,
+        callback = function()
+            if vim.g.reload_tmux == false then
+                return
+            end
+
+            vim.system(
+                { "tmux", "source-file", tmux_conf },
+                { text = true },
+                function(obj)
+                    vim.schedule(function()
+                        if obj.code == 0 then
+                            vim.notify(
+                                "Tmux config reloaded",
+                                vim.log.levels.INFO
+                            )
+                        else
+                            vim.notify(
+                                "Tmux reload failed:\n" .. obj.stderr,
+                                vim.log.levels.ERROR
+                            )
+                        end
+                    end)
+                end
+            )
+        end,
+    })
+end
+
 -- Below aucmds are inspired from LazyNvim
 
 -- Closes certain non-file buffers on 'q' press if file type matches.
