@@ -1,14 +1,19 @@
 local M = {}
 
+--- @class TextObjectQuery
+--- @field a string|string[] treesitter query for "around" capture
+--- @field i string|string[] treesitter query for "inside" capture
+
+--- @type table<string, TextObjectQuery>
 M.captures = {
     -- Variable declarations / assignments
-    d = { a = "@assignment.outer", i = "@assignment.rhs" },
+    var_assn = { a = "@assignment.outer", i = "@assignment.rhs" },
 
     -- Function implementation bodies
-    f = { a = "@function.outer", i = "@function.inner" },
+    func_impl = { a = "@function.outer", i = "@function.inner" },
 
     -- Blocks, loops, conditionals
-    s = {
+    scope_block = {
         a = { "@block.outer", "@loop.outer", "@conditional.outer" },
         i = { "@block.inner", "@loop.inner", "@conditional.inner" },
     },
@@ -262,14 +267,16 @@ local function range_to_region(r, bufnr)
     return region
 end
 
---- @param id string key into `M.captures`
-local function make_textobj(id)
+--- @param capture_entry TextObjectQuery key into `M.captures`
+local function make_textobj(capture_entry)
     return function(ai_type, _, opts)
         opts = opts or {}
-        local entry = M.captures[id] and M.captures[id][ai_type]
+
+        local entry = capture_entry[ai_type]
         if not entry then
             return nil
         end
+
         local query_strings = as_list(entry)
         if #query_strings == 0 then
             return nil
@@ -310,8 +317,8 @@ local function make_textobj(id)
     end
 end
 
-M.make_decl_textobj = function() return make_textobj("d") end
-M.make_func_textobj = function() return make_textobj("f") end
-M.make_scope_textobj = function() return make_textobj("s") end
+M.var_assn = make_textobj(M.captures.var_assn)
+M.func_impl = make_textobj(M.captures.func_impl)
+M.scope_block = make_textobj(M.captures.scope_block)
 
 return M

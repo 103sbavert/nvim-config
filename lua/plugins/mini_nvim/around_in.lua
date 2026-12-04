@@ -7,15 +7,15 @@ ai.setup({
     -- d/f/s: cover ignores n_lines; nearest stays bounded by it.
     custom_textobjects = {
         -- Variable declarations / assignments (requires after/queries/<lang>/textobjects.scm)
-        d = ast_utils.make_decl_textobj(),
+        d = ast_utils.var_assn,
 
         -- Function implementation bodies
-        f = ast_utils.make_func_textobj(),
+        f = ast_utils.func_impl,
 
         -- Function calls (tweaked to not detect dot in function name)
         F = ai.gen_spec.function_call({ name_pattern = "[%w_]" }),
 
         -- Blocks, loops, conditionals
-        s = ast_utils.make_scope_textobj(),
+        s = ast_utils.scope_block,
     },
 })
