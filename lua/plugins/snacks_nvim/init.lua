@@ -117,6 +117,14 @@ return {
                     hidden = show_hidden,
                     sort = { fields = { "#text:inc" } },
                     focus = "input",
+                    actions = {
+                        ["explorer_change_dir"] = function(e)
+                            local d = e:dir()
+                            vim.api.nvim_set_current_dir(d)
+                            e:set_cwd(d)
+                            e:find()
+                        end,
+                    },
                     win = {
                         list = {
                             keys = {
@@ -124,6 +132,7 @@ return {
                                 ["]g"] = false,
                                 ["[c"] = "explorer_git_prev",
                                 ["[g"] = false,
+                                ["."] = "explorer_change_dir",
                             },
                         },
                     },
