@@ -92,18 +92,31 @@ vim.api.nvim_create_autocmd("TermOpen", {
 
 -- Reload tmux config on save when running inside tmux
 if vim.env.TMUX then
-    local tmux_conf = vim.env.TMUX_CONFIG
-        or (
-            (vim.env.XDG_CONFIG_HOME or vim.env.HOME .. "/.config")
-            .. "/tmux/tmux.conf"
+    local tmux_conf = nil
+    local tmux_conf_d = nil
+
+    if vim.env.TMUX_CONFIG then
+        tmux_conf = vim.env.TMUX_CONFIG
+        tmux_conf_d = vim.fs.dirname(tmux_conf)
+    else
+        tmux_conf_d = (
+            (vim.env.XDG_CONFIG_HOME or vim.env.HOME .. "/.config") .. "/tmux"
         )
+
+        tmux_conf = tmux_conf_d .. "/tmux.conf"
+    end
+
+    assert(
+        tmux_conf_d and tmux_conf_d ~= "",
+        "Unable to resolve Tmux configuration directory"
+    )
 
     vim.api.nvim_create_autocmd("BufWritePost", {
         group = vim.api.nvim_create_augroup(
             "TmuxReloadOnSave",
             { clear = true }
         ),
-        pattern = tmux_conf,
+        pattern = tmux_conf_d .. "/*",
         callback = function()
             if vim.g.reload_tmux == false then
                 return
@@ -122,7 +135,7 @@ if vim.env.TMUX then
                         else
                             vim.notify(
                                 "Tmux reload failed:\n" .. obj.stderr,
-                                vim.log.levels.ERROR
+                                vim.log.levels.WARN
                             )
                         end
                     end)
