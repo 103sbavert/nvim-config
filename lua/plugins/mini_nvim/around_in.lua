@@ -7,7 +7,7 @@ ai.setup({
     -- d/f/s: cover ignores n_lines; nearest stays bounded by it.
     custom_textobjects = {
         -- Variable declarations / assignments (requires after/queries/<lang>/textobjects.scm)
-        d = ast_utils.var_assn,
+        v = ast_utils.var_assn,
 
         -- Function implementation bodies
         f = ast_utils.func_impl,
