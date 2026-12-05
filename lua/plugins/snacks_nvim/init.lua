@@ -119,10 +119,7 @@ return {
                     focus = "input",
                     actions = {
                         ["explorer_change_dir"] = function(e)
-                            local d = e:dir()
-                            vim.api.nvim_set_current_dir(d)
-                            e:set_cwd(d)
-                            e:find()
+                            vim.api.nvim_set_current_dir(e:dir())
                         end,
                     },
                     win = {
