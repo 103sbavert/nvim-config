@@ -157,6 +157,7 @@ end
 
 require("config.autocmds")
 require("config.commands")
+require("config.flash")
 require("config.theme")
 require("config.keys")
 require("config.su")
