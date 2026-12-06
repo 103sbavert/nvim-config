@@ -45,7 +45,7 @@ return {
         desc = "Current Buffer",
     },
     {
-        "<leader>.",
+        "<leader>?",
         utils.grep_operator,
         expr = true,
         desc = "Grep (motion)",
