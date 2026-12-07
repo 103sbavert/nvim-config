@@ -100,7 +100,7 @@ return {
                 return false
             end
 
-            local swap_result = vim.system({
+            vim.system({
                 "tmux",
                 "-S",
                 socket,
@@ -110,9 +110,7 @@ return {
                 target,
             }, {
                 timeout = 300,
-            }):wait()
-
-            return swap_result.code == 0
+            })
         end
 
         local function neovim_at_edge(direction)
