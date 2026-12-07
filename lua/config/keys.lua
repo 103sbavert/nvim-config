@@ -140,27 +140,27 @@ map("v", ">", ">gv", { desc = "Indent selection" })
 -- Move Lines
 map(
     "n",
-    "<A-j>",
+    "<M-j>",
     "<cmd>execute 'move .+' . v:count1<cr>==",
     { desc = "Move line down" }
 )
 map(
     "n",
-    "<A-k>",
+    "<M-k>",
     "<cmd>execute 'move .-' . (v:count1 + 1)<cr>==",
     { desc = "Move line up" }
 )
-map("i", "<A-j>", "<esc><cmd>m .+1<cr>==gi", { desc = "Move line down" })
-map("i", "<A-k>", "<esc><cmd>m .-2<cr>==gi", { desc = "Move line up" })
+map("i", "<M-j>", "<esc><cmd>m .+1<cr>==gi", { desc = "Move line down" })
+map("i", "<M-k>", "<esc><cmd>m .-2<cr>==gi", { desc = "Move line up" })
 map(
     "v",
-    "<A-j>",
+    "<M-j>",
     ":<C-u>execute \"'<,'>move '>+\" . v:count1<cr>gv=gv",
     { desc = "Move selection down" }
 )
 map(
     "v",
-    "<A-k>",
+    "<M-k>",
     ":<C-u>execute \"'<,'>move '<-\" . (v:count1 + 1)<cr>gv=gv",
     { desc = "Move selection up" }
 )
