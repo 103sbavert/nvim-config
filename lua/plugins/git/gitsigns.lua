@@ -24,6 +24,10 @@ return {
             topdelete = { text = "▔" },
         },
         attach_to_untracked = true,
+        current_line_blame_opts = {
+            delay = 200,
+            ignore_whitespace = true,
+        },
         on_attach = function(bufnr)
             local gitsigns = require("gitsigns")
             local utils = require("plugins.git.utils")
