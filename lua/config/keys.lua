@@ -76,122 +76,60 @@ map(
 map("t", "<C-]>", "<C-\\><C-n>", { desc = "Exit Term Mode", remap = true })
 
 -- Key binds to navigate between tabs
-map(
-    { "n", "i", "v", "t" },
-    "<A-q>",
-    vim.cmd.tabprevious,
-    { silent = true, desc = "Previous tab" }
-)
-map(
-    { "n", "i", "v", "t" },
-    "<A-e>",
-    vim.cmd.tabnext,
-    { silent = true, desc = "Next tab" }
-)
+map({ "n", "i", "v", "t" }, "<M-p>", function()
+    if vim.fn.tabpagenr() > 1 then
+        vim.cmd.tabprevious()
+    else
+        vim.notify("Already at first tab", vim.log.levels.WARN)
+    end
+end, { silent = true, desc = "Previous Tab" })
+
+map({ "n", "i", "v", "t" }, "<M-n>", function()
+    if vim.fn.tabpagenr() < vim.fn.tabpagenr("$") then
+        vim.cmd.tabnext()
+    else
+        vim.notify("Already at next tab", vim.log.levels.WARN)
+    end
+end, { silent = true, desc = "Next Tab" })
 
 -- Move current buffer/window to a new tab
-map(
-    { "n", "i", "v", "t" },
-    "<A-n>",
-    function() vim.cmd.wincmd("T") end,
-    { silent = true, desc = "Move window to new tab" }
-)
+map({ "n", "i", "v", "t" }, "<M-o>", function()
+    if vim.fn.tabpagenr("$") > 1 then
+        vim.cmd.wincmd("T")
+    else
+        vim.cmd.tabnew()
+    end
+end, { silent = true, desc = "Open New Tab" })
 
 -- Close current tab
+map({ "n", "i", "v", "t" }, "<M-x>", function()
+    if vim.fn.tabpagenr("$") ~= 1 then
+        vim.cmd.tabclose()
+    else
+        vim.notify("Refusing to close only tab", vim.log.levels.WARN)
+    end
+end, { silent = true, desc = "Close Current Tab" })
+
 map(
-    { "n", "i", "v", "t" },
-    "<A-x>",
-    vim.cmd.tabclose,
-    { silent = true, desc = "Close current tab" }
+    { "n", "v" },
+    "<leader>|",
+    "<C-w>v",
+    { silent = true, desc = "Split Vertically" }
 )
 
 map(
     { "n", "v" },
     "<leader>_",
-    vim.cmd.split,
-    { silent = true, desc = "Split horizontally" }
-)
-
-map(
-    { "n", "v" },
-    "<leader>|",
-    vim.cmd.vsplit,
-    { silent = true, desc = "Split horizontally" }
+    "<C-w>s",
+    { silent = true, desc = "Split Horizontally" }
 )
 
 map(
     { "n", "v" },
     "<leader>=",
     "<C-w>=",
-    { silent = true, desc = "Equalize all splits" }
+    { silent = true, desc = "Equalize All Splits" }
 )
-
--- Navigate split windows (CTRL+<hjkl>)
--- local win_nav_dirs = { h = "left", j = "down", k = "up", l = "right" }
--- for dir, name in pairs(win_nav_dirs) do
---     local key = "<C-" .. dir .. ">"
---     map({ "n", "i", "v", "t" }, key, function()
---         if vim.api.nvim_win_get_config(0).relative ~= "" then
---             vim.api.nvim_feedkeys(vim.keycode(key), "t", false)
---             return
---         end
---         vim.cmd.wincmd(dir)
---     end, { desc = "Window " .. name })
--- end
-
--- Move window positions in split layout
--- map(
---     { "n", "v" },
---     "<leader>wH",
---     "<C-w>H",
---     { desc = "Move window left" }
--- )
--- map(
---     { "n", "v" },
---     "<leader>wL",
---     "<C-w>L",
---     { desc = "Move window right" }
--- )
--- map(
---     { "n", "v" },
---     "<leader>wJ",
---     "<C-w>J",
---     { desc = "Move window down" }
--- )
--- map(
---     { "n", "v" },
---     "<leader>wK",
---     "<C-w>K",
---     { desc = "Move window up" }
--- )
-
--- Resize windows
--- map(
---     { "n", "v" },
---     "<leader>wh",
---     "<cmd>vertical resize -3<cr>",
---     { desc = "Decrease width" }
--- )
--- map(
---     { "n", "v" },
---     "<leader>wj",
---     "<cmd>resize -3<cr>",
---     { desc = "Decrease height" }
--- )
--- map(
---     { "n", "v" },
---     "<leader>wk",
---     "<cmd>resize +3<cr>",
---     { desc = "Increase height" }
--- )
--- map(
---     { "n", "v" },
---     "<leader>wl",
---     "<cmd>vertical resize +3<cr>",
---     { desc = "Increase width" }
--- )
-
--- map({ "n", "v" }, "<leader>wq", "<cmd>q<cr>", { desc = "Close" })
 
 -- [[ Merged LazyVim Enhancements ]]
 
