@@ -8,17 +8,13 @@ local edit_cmd = require("plugins.chezmoi.edit_utils")
 --- notifications. Resolves whether the path is a source file unless told.
 --- @param file string? Defaults to the current buffer's file.
 --- @param opts? { quiet?: boolean, is_src?: boolean }
---- @param on_done? fun()
-function M.apply(file, opts, on_done)
+function M.apply(file, opts)
     opts = opts or {}
     file = file or vim.api.nvim_buf_get_name(0)
 
     local UI = require("plugins.chezmoi.ui")
     if type(file) ~= "string" or file == "" then
         UI.notify_err("Filenames must be string")
-        if on_done then
-            on_done()
-        end
         return
     end
 
@@ -41,25 +37,17 @@ function M.apply(file, opts, on_done)
         if not opts.quiet then
             UI.notify_result(res, "Applied changes to target")
         end
-
-        if on_done then
-            on_done()
-        end
     end, { error_title = "Chezmoi" })
 end
 
 --- Opens the chezmoi source file for a target, with progress and notifications.
 --- @param file string? Defaults to the current buffer's file.
---- @param on_done? fun()
-function M.edit(file, on_done)
+function M.edit(file)
     file = file or vim.api.nvim_buf_get_name(0)
 
     local UI = require("plugins.chezmoi.ui")
     if type(file) ~= "string" or file == "" then
         UI.notify_err("Filenames must be string")
-        if on_done then
-            on_done()
-        end
         return
     end
 
@@ -69,10 +57,6 @@ function M.edit(file, on_done)
     edit_cmd.edit(file, function(res)
         progress:finish()
         UI.notify_result(res, "Opened source file")
-
-        if on_done then
-            on_done()
-        end
     end)
 end
 
