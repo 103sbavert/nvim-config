@@ -1,4 +1,3 @@
---- @module "snacks"
 local utils = require("plugins.snacks_nvim.utils")
 local dropdown_conf = utils.dropdown_conf
 local dropdown_input_conf = utils.dropdown_input_conf
