@@ -68,14 +68,37 @@ return {
             },
             sources = {
                 buffers = {
+                    layout = utils.files_layout,
                     matcher = {
                         cwd_bonus = true,
                         frecency = true,
                         sort_empty = true,
                     },
+                    formatters = {
+                        file = {
+                            filename_first = true,
+                            truncate = "center",
+                            min_width = 50,
+                            filename_only = false,
+                            icon_width = 2,
+                            git_status_hl = false,
+                        },
+                    },
                     transform = "unique_file",
                     hidden = true,
                     ignored = true,
+                    win = {
+                        list = {
+                            keys = {
+                                ["P"] = "toggle_preview",
+                            },
+                        },
+                        input = {
+                            keys = {
+                                ["P"] = { "toggle_preview", mode = { "n" } },
+                            },
+                        },
+                    },
                 },
                 diagnostics_buffer = utils.qf_config,
                 git_hunks_buffer = utils.qf_config,

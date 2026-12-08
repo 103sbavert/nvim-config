@@ -144,7 +144,7 @@ M.files_layout = {
         },
         {
             box = "vertical",
-            width = 40,
+            width = math.floor(vim.o.columns * 0.24),
             {
                 win = "input",
                 height = 1,
