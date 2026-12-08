@@ -24,37 +24,37 @@ return {
         desc = "Toggle Explorer",
     },
     {
-        "<leader>\\",
+        "\\\\",
         function() Snacks.picker.buffers() end,
-        desc = "Recent Files",
+        desc = "Open buffers",
     },
-    -- Grep pickets
+    -- Grep pickers
     {
-        "<leader>/b",
+        "go",
         function() Snacks.picker.grep_buffers(dropdown_input_conf) end,
-        desc = "[b]uffers",
+        desc = "Grep: [o]pen buffers",
     },
     {
-        "<leader>/o",
+        "gW",
         function() Snacks.picker.grep(dropdown_input_conf) end,
-        desc = "W[o]rkspace",
+        desc = "Grep: [W]orkspace",
     },
     {
-        "<leader>//",
+        "gb",
         function() Snacks.picker.lines() end,
-        desc = "Current Buffer",
+        desc = "Grep: [b]uffer",
     },
     {
-        "<leader>?",
+        "gs",
         utils.grep_operator,
         expr = true,
-        desc = "Grep (motion)",
+        desc = "Grep: [s]earch (op)",
         mode = { "n", "x" },
     },
     {
         "<leader>q",
         function() Snacks.picker.diagnostics_buffer() end,
-        desc = "[q]uick Fix Diagnostics",
+        desc = "diagnostics [q]uickfix",
     },
     -- LSP jump bindings
     {
@@ -141,7 +141,7 @@ return {
         desc = "User Co[m]mands",
     },
     {
-        "<leader>p.",
+        "g.",
         function() Snacks.picker.resume() end,
         desc = "[.] Last Picker",
     },

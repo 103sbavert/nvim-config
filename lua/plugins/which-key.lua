@@ -53,9 +53,9 @@ return {
 
             { "0", desc = "Start of line", mode = { "n", "o", "v" } },
             { "$", desc = "End of line", mode = { "n", "o", "v" } },
-            { "gq", desc = "Format (smart)", mode = { "v", "n" } },
-            { "gw", desc = "Format (dumb)", mode = { "v", "n" } },
-            { "gx", desc = "Open path under cusor", mode = { "v", "n" } },
+            { "gq", desc = "Formatexpr (op)", mode = { "v", "n" } },
+            { "gw", desc = "Text format (op)", mode = { "v", "n" } },
+            { "gx", desc = "Open cursor path", mode = { "v", "n" } },
 
             { "[", group = "Backwards" },
             { "]", group = "Forwards" },

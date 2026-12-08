@@ -43,7 +43,7 @@ map(
 map({ "n", "o", "v" }, "=", "g_", { desc = "Last non-ws character" })
 map({ "n", "o", "v" }, "-", "_", { desc = "First non-ws character" })
 map({ "n", "o", "v" }, "_", "-", { desc = "Start of previous line" })
-map({ "n", "o", "v" }, "g_", "=", { desc = "Indent (motion)" })
+map({ "n", "o", "v" }, "g_", "=", { desc = "Indent (op)" })
 
 -- Terminal kitty-keyboard-protocol fix (<C-@> -> <C-Space>)
 map(
