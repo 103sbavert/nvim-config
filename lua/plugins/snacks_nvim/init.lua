@@ -1,7 +1,7 @@
 local show_hidden =
     require("plugins.snacks_nvim.utils").should_show_hidden(vim.fn.getcwd())
 
-local function diagnostics_picker_config()
+local function list_picker_config()
     return {
         layout = "ivy_split",
         jump = { close = false },
@@ -90,8 +90,9 @@ return {
                     hidden = true,
                     ignored = true,
                 },
-                diagnostics_buffer = diagnostics_picker_config(),
-                qflist = diagnostics_picker_config(),
+                diagnostics_buffer = list_picker_config(),
+                git_hunks_buffer = list_picker_config(),
+                git_hunks_open_buffers = list_picker_config(),
                 git_status = {
                     layout = {
                         preset = "git_log",
