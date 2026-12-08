@@ -51,7 +51,7 @@ return {
             -- `g` prefix groups
             -- { "gc", desc = "Comment", mode = "n" },
 
-            { "0", desc = "Format (smart)", mode = { "n", "o", "v" } },
+            { "0", desc = "Start of line", mode = { "n", "o", "v" } },
             { "$", desc = "End of line", mode = { "n", "o", "v" } },
             { "gq", desc = "Format (smart)", mode = { "v", "n" } },
             { "gw", desc = "Format (dumb)", mode = { "v", "n" } },
