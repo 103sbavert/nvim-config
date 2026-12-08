@@ -149,6 +149,14 @@ do
         vim.env.GIT_EDITOR = git_editor
     end
 
+    -- Register custom file types handled by some plugins
+    vim.filetype.add({
+        pattern = {
+            [".*%.gitlab%-ci.*%.ya?ml"] = "yaml.gitlab",
+            [".*%.tmpl"] = "gotmpl",
+        },
+    })
+
     -- disable '[[/]]' mappings from runtime's go ftplugin
     --
     -- See: $VIMRUNTIME/ftplugin/go.vim

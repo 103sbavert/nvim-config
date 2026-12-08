@@ -53,14 +53,6 @@ map(
     { remap = true }
 )
 
--- Register custom file types handled by some plugins
-vim.filetype.add({
-    pattern = {
-        [".*%.gitlab%-ci.*%.ya?ml"] = "yaml.gitlab",
-        [".*%.tmpl"] = "gotmpl",
-    },
-})
-
 -- C-] as an alias for Esc
 map(
     { "i", "n", "c", "v", "o" },
