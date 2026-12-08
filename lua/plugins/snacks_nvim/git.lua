@@ -45,7 +45,60 @@ local function show_diff_action(self, item)
     })
 end
 
+local function hunk_items(bufnrs)
+    local gitsigns = require("gitsigns")
+    local items = {}
+
+    for _, bufnr in ipairs(bufnrs) do
+        if vim.api.nvim_buf_is_loaded(bufnr) then
+            local file = vim.api.nvim_buf_get_name(bufnr)
+            local hunks = file ~= "" and gitsigns.get_hunks(bufnr) or nil
+
+            for _, hunk in ipairs(hunks or {}) do
+                local line = math.max(hunk.added.start, 1)
+                items[#items + 1] = {
+                    buf = bufnr,
+                    file = file,
+                    pos = { line, 0 },
+                    text = file .. " " .. hunk.head,
+                    comment = hunk.head,
+                }
+            end
+        end
+    end
+
+    return items
+end
+
+local function show_hunks(source, items, title)
+    Snacks.picker.pick({
+        source = source,
+        title = title,
+        items = items,
+        format = "file",
+    })
+end
+
+local function git_hunks_buffer(bufnr)
+    show_hunks(
+        "git_hunks_buffer",
+        hunk_items({ bufnr }),
+        "Git Hunks: "
+            .. vim.fn.fnamemodify(vim.api.nvim_buf_get_name(bufnr), ":t")
+    )
+end
+
+local function git_hunks_open_buffers()
+    show_hunks(
+        "git_hunks_open_buffers",
+        hunk_items(vim.api.nvim_list_bufs()),
+        "Git Hunks: Open Buffers"
+    )
+end
+
 return {
     git_log_layout = log_layout,
     git_show_diff = show_diff_action,
+    git_hunks_buffer = git_hunks_buffer,
+    git_hunks_open_buffers = git_hunks_open_buffers,
 }
