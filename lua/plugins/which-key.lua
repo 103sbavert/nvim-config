@@ -29,8 +29,12 @@ return {
             return mapping.desc and vim.trim(mapping.desc) ~= "" -- exclude if no descripton is found
         end,
         spec = {
+            { "<leader>", group = "First leader", mode = "n" },
+            { "\\", group = "Second leader", mode = "n" },
+
             -- `g` prefix groups
             -- { "gc", desc = "Comment", mode = "n" },
+
             { "0", desc = "Format (smart)", mode = { "n", "o", "v" } },
             { "gq", desc = "Format (smart)", mode = { "v", "n" } },
             { "gw", desc = "Format (dumb)", mode = { "v", "n" } },
@@ -42,27 +46,16 @@ return {
             -- `<leader>` prefix groups
             { "<leader>d", group = "[d]ebug", mode = { "n" } },
             { "<leader>g", group = "[g]it", mode = { "v", "n" } },
-            { "<leader>gd", group = "[d]iff", mode = { "n" } },
             { "<leader>b", group = "[b]reakpoints", mode = "n" },
             { "<leader>t", group = "[t]oggle", mode = "n" },
             { "<leader>z", group = "Che[z]moi", mode = "n" },
             { "<leader>p", group = "[p]ickers", mode = { "v", "n" } },
             { "<leader>/", group = "Grep", mode = { "v", "n" } },
             { "<leader>l", group = "[l]SP", mode = { "v", "n" } },
+            { "<leader>w", group = "[w]indows and tabs", mode = { "n", "v" } },
 
-            -- -- `[w]indows` group and mappings
-            -- { "<leader>w", group = "[w]indows", mode = { "n", "v" } },
-            -- {
-            --     "<leader>ww",
-            --     function()
-            --         require("which-key").show({
-            --             keys = "<leader>w",
-            --             loop = true,
-            --         })
-            --     end,
-            --     desc = "Enter Hydra mode",
-            --     mode = { "n", "v" },
-            -- },
+            -- `\` prefix groups
+            { "\\g", group = "[g]it", mode = "n" },
         },
     },
 }

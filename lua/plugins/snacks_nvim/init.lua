@@ -1,6 +1,19 @@
 local show_hidden =
     require("plugins.snacks_nvim.utils").should_show_hidden(vim.fn.getcwd())
 
+local function diagnostics_picker_config()
+    return {
+        layout = "ivy_split",
+        jump = { close = false },
+        auto_close = false,
+        focus = "list",
+        win = {
+            input = { minimal = true },
+            list = { minimal = true },
+        },
+    }
+end
+
 --- @type LazySpec
 return {
     "folke/snacks.nvim",
@@ -77,16 +90,8 @@ return {
                     hidden = true,
                     ignored = true,
                 },
-                diagnostics_buffer = {
-                    layout = "ivy_split",
-                    jump = { close = false },
-                    auto_close = false,
-                    focus = "list",
-                    win = {
-                        input = { minimal = true },
-                        list = { minimal = true },
-                    },
-                },
+                diagnostics_buffer = diagnostics_picker_config(),
+                qflist = diagnostics_picker_config(),
                 git_status = {
                     layout = {
                         preset = "git_log",

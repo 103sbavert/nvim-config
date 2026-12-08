@@ -6,7 +6,7 @@ local dropdown_input_conf = utils.dropdown_input_conf
 return {
     -- File explorer
     {
-        "\\",
+        "<leader><leader>",
         function()
             local explorer = Snacks.picker.get({ source = "explorer" })[1]
 
@@ -20,12 +20,12 @@ return {
                 explorer:focus()
             end
         end,
-        desc = "[\\] Toggle Explorer",
+        desc = "Toggle Explorer",
     },
     {
-        "<leader><leader>",
+        "<leader>\\",
         function() Snacks.picker.buffers() end,
-        desc = "[ ] Recent Files",
+        desc = "Recent Files",
     },
     -- Grep pickets
     {
@@ -110,7 +110,7 @@ return {
     },
     -- <leader>p group pickers
     {
-        "<leader>pp",
+        "\\p",
         function() Snacks.picker.pickers() end,
         desc = "[p]ickers",
     },
@@ -125,17 +125,17 @@ return {
         desc = "[c]onfig Files",
     },
     {
-        "<leader>ph",
+        "\\h",
         function() Snacks.picker.help() end,
         desc = "[h]elp Tags",
     },
     {
-        "<leader>pk",
+        "\\k",
         function() Snacks.picker.keymaps() end,
         desc = "[k]eymaps",
     },
     {
-        "<leader>pm",
+        "\\m",
         function() Snacks.picker.commands() end,
         desc = "User Co[m]mands",
     },
@@ -151,13 +151,18 @@ return {
         desc = "s[t]atus",
     },
     {
-        "<leader>go",
+        "\\gq",
+        function() require("plugins.snacks_nvim.git").git_hunks_open_buffers() end,
+        desc = "hunk [q]uickfix: open buffers",
+    },
+    {
+        "\\go",
         function() Snacks.picker.git_log() end,
         desc = "l[o]g",
     },
     {
-        "<leader>gD",
+        "\\gd",
         function() Snacks.picker.git_log_file() end,
-        desc = "[D]iff file..",
+        desc = "[d]iff file",
     },
 }

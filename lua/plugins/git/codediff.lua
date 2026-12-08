@@ -1,9 +1,3 @@
---- dk (diffkey) returns the prefixxed string for the suffix `k` to be used as
---- a keybind
---- @param k string last key press
---- @return string final generated keymapping
-local function dk(k) return "<leader>gd" .. k end
-
 --- @type LazySpec
 return {
     "esmuellert/codediff.nvim",
@@ -15,14 +9,14 @@ return {
     },
     keys = {
         {
-            dk("s"),
+            "<leader>gD",
             function() vim.cmd("CodeDiff --cached") end,
-            desc = "[s]taged",
+            desc = "Staged [D]iff",
         },
         {
-            dk("w"),
+            "<leader>gd",
             function() vim.cmd("CodeDiff") end,
-            desc = "[w]orktree",
+            desc = "Worktree [d]iff",
         },
     },
     opts = {

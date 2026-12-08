@@ -127,6 +127,30 @@ return {
                 map_git("p", gitsigns.preview_hunk, "[p]review hunk")
             end
 
+            local function show_hunks_picker(target)
+                gitsigns.setqflist(target, { open = false }, function(err)
+                    if err then
+                        vim.notify(err, vim.log.levels.ERROR)
+                        return
+                    end
+
+                    Snacks.picker.qflist()
+                end)
+            end
+
+            map_git(
+                "q",
+                function()
+                    require("plugins.snacks_nvim.git").git_hunks_buffer(bufnr)
+                end,
+                "[q]uickfix: buffer hunks"
+            )
+
+            vim.keymap.set("n", "Qq", function() show_hunks_picker("all") end, {
+                buffer = bufnr,
+                desc = "Git [q]uickfix picker: worktree hunks",
+            })
+
             -- Resets
             do
                 map_git("r", function()

@@ -75,60 +75,44 @@ map(
 -- Capslock can be mapped to <C-]> using keyd or a similar tool
 map("t", "<C-]>", "<C-\\><C-n>", { desc = "Exit Term Mode", remap = true })
 
--- Key binds to navigate between tabs
-map({ "n", "i", "v", "t" }, "<M-p>", function()
-    if vim.fn.tabpagenr() > 1 then
-        vim.cmd.tabprevious()
-    else
-        vim.notify("Already at first tab", vim.log.levels.WARN)
-    end
-end, { silent = true, desc = "Previous Tab" })
+-- Tab management: use native `gt` and `gT` to navigate.
+map("n", "<leader>wt", function() vim.cmd.tabnew() end, {
+    silent = true,
+    desc = "New [t]ab",
+})
 
-map({ "n", "i", "v", "t" }, "<M-n>", function()
-    if vim.fn.tabpagenr() < vim.fn.tabpagenr("$") then
-        vim.cmd.tabnext()
-    else
-        vim.notify("Already at next tab", vim.log.levels.WARN)
-    end
-end, { silent = true, desc = "Next Tab" })
+map("n", "<leader>wT", function() vim.cmd.wincmd("T") end, {
+    silent = true,
+    desc = "Move window to new [T]ab",
+})
 
--- Move current buffer/window to a new tab
-map({ "n", "i", "v", "t" }, "<M-o>", function()
-    if vim.fn.tabpagenr("$") > 1 then
-        vim.cmd.wincmd("T")
-    else
-        vim.cmd.tabnew()
-    end
-end, { silent = true, desc = "Open New Tab" })
-
--- Close current tab
-map({ "n", "i", "v", "t" }, "<M-x>", function()
+map("n", "<leader>wx", function()
     if vim.fn.tabpagenr("$") ~= 1 then
         vim.cmd.tabclose()
     else
         vim.notify("Refusing to close only tab", vim.log.levels.WARN)
     end
-end, { silent = true, desc = "Close Current Tab" })
+end, { silent = true, desc = "E[x]it tab" })
 
 map(
     { "n", "v" },
-    "<leader>|",
+    "<leader>wv",
     "<C-w>v",
-    { silent = true, desc = "Split Vertically" }
+    { silent = true, desc = "Split [v]ertically" }
 )
 
 map(
     { "n", "v" },
-    "<leader>_",
+    "<leader>ws",
     "<C-w>s",
-    { silent = true, desc = "Split Horizontally" }
+    { silent = true, desc = "Horizontal [s]plit" }
 )
 
 map(
     { "n", "v" },
-    "<leader>=",
+    "<leader>we",
     "<C-w>=",
-    { silent = true, desc = "Equalize All Splits" }
+    { silent = true, desc = "[e]qualize splits" }
 )
 
 -- [[ Merged LazyVim Enhancements ]]
