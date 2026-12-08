@@ -102,7 +102,7 @@ function M.explorer_toggle_tree(p)
     p:refresh()
 end
 
----@type snacks.picker.layout.Config
+--- @type snacks.picker.layout.Config
 local dropdown_layout = {
     layout = {
         backdrop = false,
@@ -122,6 +122,53 @@ local dropdown_layout = {
             { win = "input", height = 1, border = "bottom" },
             { win = "list", border = "none" },
         },
+    },
+}
+
+--- @type snacks.picker.layout.Config
+M.files_layout = {
+    hidden = { "preview" },
+    layout = {
+        box = "horizontal",
+        position = "float",
+        row = 1,
+        col = vim.o.columns - 2,
+        width = vim.o.columns - 2,
+        height = vim.o.lines - 2,
+        border = "none",
+        backdrop = false,
+        {
+            win = "preview",
+            title = "{preview}",
+            border = "rounded",
+        },
+        {
+            box = "vertical",
+            width = 40,
+            {
+                win = "input",
+                height = 1,
+                title = "{title} {live} {flags}",
+                border = "rounded",
+                title_pos = "center",
+            },
+            {
+                win = "list",
+                border = "rounded",
+            },
+        },
+    },
+}
+
+--- @type snacks.picker.Config
+M.qf_config = {
+    layout = "ivy_split",
+    jump = { close = false },
+    auto_close = false,
+    focus = "list",
+    win = {
+        input = { minimal = true },
+        list = { minimal = true },
     },
 }
 

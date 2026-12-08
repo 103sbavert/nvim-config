@@ -1,18 +1,5 @@
-local show_hidden =
-    require("plugins.snacks_nvim.utils").should_show_hidden(vim.fn.getcwd())
-
-local function list_picker_config()
-    return {
-        layout = "ivy_split",
-        jump = { close = false },
-        auto_close = false,
-        focus = "list",
-        win = {
-            input = { minimal = true },
-            list = { minimal = true },
-        },
-    }
-end
+local utils = require("plugins.snacks_nvim.utils")
+local show_hidden = utils.should_show_hidden(vim.fn.getcwd())
 
 --- @type LazySpec
 return {
@@ -90,9 +77,9 @@ return {
                     hidden = true,
                     ignored = true,
                 },
-                diagnostics_buffer = list_picker_config(),
-                git_hunks_buffer = list_picker_config(),
-                git_hunks_open_buffers = list_picker_config(),
+                diagnostics_buffer = utils.qf_config,
+                git_hunks_buffer = utils.qf_config,
+                git_hunks_open_buffers = utils.qf_config,
                 git_status = {
                     layout = {
                         preset = "git_log",
@@ -119,39 +106,7 @@ return {
                     },
                 },
                 explorer = {
-                    layout = {
-                        layout = {
-                            box = "horizontal",
-                            position = "float",
-                            row = 1,
-                            col = vim.o.columns - 2,
-                            width = vim.o.columns - 2,
-                            height = vim.o.lines - 2,
-                            border = "none",
-                            hidden = { "preview" },
-                            backdrop = false,
-                            {
-                                win = "preview",
-                                title = "{preview}",
-                                border = "rounded",
-                            },
-                            {
-                                box = "vertical",
-                                width = 40,
-                                {
-                                    win = "input",
-                                    height = 1,
-                                    title = "{title} {live} {flags}",
-                                    border = "rounded",
-                                    title_pos = "center",
-                                },
-                                {
-                                    win = "list",
-                                    border = "rounded",
-                                },
-                            },
-                        },
-                    },
+                    layout = utils.files_layout,
                     auto_close = true,
                     hidden = show_hidden,
                     sort = { fields = { "#text:inc" } },
