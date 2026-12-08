@@ -118,6 +118,16 @@ return {
                     },
                 },
                 explorer = {
+                    layout = {
+                        preset = "sidebar",
+                        layout = {
+                            position = "float",
+                            col = vim.o.columns - 34 - 2,
+                            row = 1,
+                            height = vim.o.lines - 2,
+                            border = "rounded",
+                        },
+                    },
                     auto_close = true,
                     hidden = show_hidden,
                     sort = { fields = { "#text:inc" } },
