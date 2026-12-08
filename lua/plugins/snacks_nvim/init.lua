@@ -118,6 +118,39 @@ return {
                     },
                 },
                 explorer = {
+                    layout = {
+                        layout = {
+                            box = "horizontal",
+                            position = "float",
+                            row = 1,
+                            col = vim.o.columns - 2,
+                            width = vim.o.columns - 2,
+                            height = vim.o.lines - 2,
+                            border = "none",
+                            hidden = { "preview" },
+                            backdrop = false,
+                            {
+                                win = "preview",
+                                title = "{preview}",
+                                border = "rounded",
+                            },
+                            {
+                                box = "vertical",
+                                width = 40,
+                                {
+                                    win = "input",
+                                    height = 1,
+                                    title = "{title} {live} {flags}",
+                                    border = "rounded",
+                                    title_pos = "center",
+                                },
+                                {
+                                    win = "list",
+                                    border = "rounded",
+                                },
+                            },
+                        },
+                    },
                     auto_close = true,
                     hidden = show_hidden,
                     sort = { fields = { "#text:inc" } },
