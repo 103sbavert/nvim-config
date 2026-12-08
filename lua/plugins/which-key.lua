@@ -1,3 +1,19 @@
+local function window_action(rhs)
+    return function()
+        if vim.is_callable(rhs) then
+            rhs()
+        end
+
+        vim.schedule(
+            function() require("which-key").show({ keys = "<leader>w" }) end
+        )
+
+        if type(rhs) == "string" then
+            return rhs
+        end
+    end
+end
+
 --- @type LazySpec
 return {
     "folke/which-key.nvim",
@@ -53,6 +69,63 @@ return {
             { "<leader>/", group = "Grep", mode = { "v", "n" } },
             { "<leader>l", group = "[l]SP", mode = { "v", "n" } },
             { "<leader>w", group = "[w]indows and tabs", mode = { "n", "v" } },
+            {
+                "<leader>wp",
+                window_action("<M-p>"),
+                desc = "[p]revious Tab",
+                mode = "n",
+                silent = true,
+                expr = true,
+                remap = true,
+            },
+            {
+                "<leader>wn",
+                window_action("<M-n>"),
+                desc = "[n]ext Tab",
+                mode = "n",
+                silent = true,
+                expr = true,
+                remap = true,
+            },
+            {
+                "<leader>wo",
+                window_action("<M-o>"),
+                desc = "[o]pen New Tab",
+                mode = "n",
+                silent = true,
+                expr = true,
+                remap = true,
+            },
+            {
+                "<leader>wx",
+                window_action("<M-x>"),
+                desc = "E[x]it tab",
+                mode = "n",
+                silent = true,
+                expr = true,
+                remap = true,
+            },
+            {
+                "<leader>wv",
+                window_action(function() vim.cmd.vsplit() end),
+                desc = "Split [v]ertically",
+                mode = { "n", "v" },
+                silent = true,
+            },
+            {
+                "<leader>ws",
+                window_action(function() vim.cmd.split() end),
+                desc = "Horizontal [s]plit",
+                mode = { "n", "v" },
+                silent = true,
+            },
+            {
+                "<leader>we",
+                window_action(function() vim.cmd.wincmd("=") end),
+                desc = "[e]qualize splits",
+                mode = { "n", "v" },
+                silent = true,
+            },
 
             -- `\` prefix groups
             { "\\g", group = "[g]it", mode = "n" },

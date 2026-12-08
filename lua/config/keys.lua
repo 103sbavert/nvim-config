@@ -75,45 +75,38 @@ map(
 -- Capslock can be mapped to <C-]> using keyd or a similar tool
 map("t", "<C-]>", "<C-\\><C-n>", { desc = "Exit Term Mode", remap = true })
 
--- Tab management: use native `gt` and `gT` to navigate.
-map("n", "<leader>wt", function() vim.cmd.tabnew() end, {
-    silent = true,
-    desc = "New [t]ab",
-})
+-- Key binds to navigate between tabs
+map({ "n", "i", "v", "t" }, "<M-p>", function()
+    if vim.fn.tabpagenr() > 1 then
+        vim.cmd.tabprevious()
+    else
+        vim.notify("Already at first tab", vim.log.levels.WARN)
+    end
+end, { silent = true, desc = "[p]revious Tab" })
 
-map("n", "<leader>wT", function() vim.cmd.wincmd("T") end, {
-    silent = true,
-    desc = "Move window to new [T]ab",
-})
+map({ "n", "i", "v", "t" }, "<M-n>", function()
+    if vim.fn.tabpagenr() < vim.fn.tabpagenr("$") then
+        vim.cmd.tabnext()
+    else
+        vim.notify("Already at last tab", vim.log.levels.WARN)
+    end
+end, { silent = true, desc = "[n]ext Tab" })
 
-map("n", "<leader>wx", function()
+map({ "n", "i", "v", "t" }, "<M-o>", function()
+    if vim.fn.tabpagewinnr(0, "$") > 1 then
+        vim.cmd.wincmd("T")
+    else
+        vim.cmd.tabnew()
+    end
+end, { silent = true, desc = "[o]pen New Tab" })
+
+map({ "n", "i", "v", "t" }, "<M-x>", function()
     if vim.fn.tabpagenr("$") ~= 1 then
         vim.cmd.tabclose()
     else
         vim.notify("Refusing to close only tab", vim.log.levels.WARN)
     end
 end, { silent = true, desc = "E[x]it tab" })
-
-map(
-    { "n", "v" },
-    "<leader>wv",
-    "<C-w>v",
-    { silent = true, desc = "Split [v]ertically" }
-)
-
-map(
-    { "n", "v" },
-    "<leader>ws",
-    "<C-w>s",
-    { silent = true, desc = "Horizontal [s]plit" }
-)
-
-map(
-    { "n", "v" },
-    "<leader>we",
-    "<C-w>=",
-    { silent = true, desc = "[e]qualize splits" }
-)
 
 -- [[ Merged LazyVim Enhancements ]]
 
