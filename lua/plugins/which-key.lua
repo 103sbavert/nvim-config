@@ -55,7 +55,7 @@ return {
             { "$", desc = "End of line", mode = { "n", "o", "v" } },
             { "gq", desc = "Format (smart)", mode = { "v", "n" } },
             { "gw", desc = "Format (dumb)", mode = { "v", "n" } },
-            { "gx", desc = "Open URI/path under cusor", mode = { "v", "n" } },
+            { "gx", desc = "Open path under cusor", mode = { "v", "n" } },
 
             { "[", group = "Backwards" },
             { "]", group = "Forwards" },
