@@ -62,7 +62,14 @@ do
     --  Remove this option if you want your OS clipboard to remain independent.
     --
     -- See `:help 'clipboard'`
-    vim.schedule(function() vim.o.clipboard = "unnamedplus" end)
+    vim.schedule(function() vim.go.clipboard = "unnamedplus" end)
+
+    -- Pick the right tool for clipbard operations
+    --  Use OSC52 if in an SSH connection. All other cases are handled by
+    --  Neovim's internals.
+    if vim.env.SSH_CONNECTION then
+        vim.g.clipboard = "osc52"
+    end
 
     -- Enable break indent
     vim.o.breakindent = true
