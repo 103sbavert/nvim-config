@@ -31,7 +31,6 @@ return {
             enabled = true,
             actions = {
                 ["start_insert"] = function() vim.cmd("startinsert!") end,
-                ["show_diff"] = require("plugins.snacks_nvim.git").git_show_diff,
             },
             win = {
                 input = {
@@ -109,6 +108,9 @@ return {
                     },
                 },
                 git_log_file = {
+                    actions = {
+                        ["show_diff"] = require("plugins.snacks_nvim.git").git_show_diff,
+                    },
                     confirm = "show_diff",
                     layout = {
                         preset = "git_log",
