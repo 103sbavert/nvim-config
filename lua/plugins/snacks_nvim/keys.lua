@@ -140,30 +140,4 @@ return {
         function() Snacks.picker.commands() end,
         desc = "User Co[m]mands",
     },
-    {
-        "g.",
-        function() Snacks.picker.resume() end,
-        desc = "[.] Last Picker",
-    },
-    --- Git pickers
-    {
-        "<leader>gt",
-        function() Snacks.picker.git_status() end,
-        desc = "s[t]atus",
-    },
-    {
-        "\\gq",
-        function() require("plugins.snacks_nvim.git").git_hunks_open_buffers() end,
-        desc = "hunk [q]uickfix: open buffers",
-    },
-    {
-        "\\go",
-        function() Snacks.picker.git_log() end,
-        desc = "l[o]g",
-    },
-    {
-        "\\gd",
-        function() Snacks.picker.git_log_file() end,
-        desc = "[d]iff file",
-    },
 }

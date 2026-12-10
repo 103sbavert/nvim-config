@@ -4,21 +4,6 @@ return {
     cmd = {
         "CodeDiff",
     },
-    dependencies = {
-        "config.utils",
-    },
-    keys = {
-        {
-            "<leader>gD",
-            function() vim.cmd("CodeDiff --cached") end,
-            desc = "Staged [D]iff",
-        },
-        {
-            "<leader>gd",
-            function() vim.cmd("CodeDiff") end,
-            desc = "Worktree [d]iff",
-        },
-    },
     opts = {
         diff = {
             layout = "side-by-side",

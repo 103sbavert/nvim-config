@@ -1,6 +1,11 @@
 --- @type LazySpec
 return {
     "lewis6991/gitsigns.nvim",
+    dependencies = {
+        "folke/snacks.nvim",
+        "NeogitOrg/neogit",
+        "esmuellert/codediff.nvim",
+    },
     event = { "VeryLazy" },
     --- @type Gitsigns.Config
     opts = {
@@ -118,13 +123,15 @@ return {
                     "[b]lame buffer"
                 )
 
-                map_git(
-                    "i",
-                    function() gitsigns.blame_line({ full = true }) end,
-                    "blame [i]nline"
-                )
+                vim.keymap.set("n", "\\gi", function() gitsigns.blame_line({ full = true }) end, {
+                    buffer = bufnr,
+                    desc = "blame [i]nline",
+                })
 
-                map_git("p", gitsigns.preview_hunk, "[p]review hunk")
+                vim.keymap.set("n", "\\gp", gitsigns.preview_hunk, {
+                    buffer = bufnr,
+                    desc = "[p]review hunk",
+                })
             end
 
             map_git(
@@ -183,6 +190,80 @@ return {
                     "ic",
                     function() utils.select_hunk(false) end,
                     { buffer = bufnr, desc = "git [c]hange" }
+                )
+            end
+
+            -- External mappings
+            do
+                vim.keymap.set("n", "<leader>gn", "<cmd>Neogit<cr>", {
+                    buffer = bufnr,
+                    desc = "[n]eogit",
+                })
+
+                vim.keymap.set(
+                    "n",
+                    "<leader>gc",
+                    function() require("plugins.git.utils").open_commit_tab() end,
+                    { buffer = bufnr, desc = "[c]ommit staged" }
+                )
+
+                vim.keymap.set(
+                    "n",
+                    "<leader>gD",
+                    function() vim.cmd("CodeDiff --cached") end,
+                    {
+                        buffer = bufnr,
+                        desc = "Staged [D]iff",
+                    }
+                )
+
+                vim.keymap.set(
+                    "n",
+                    "<leader>gd",
+                    function() vim.cmd("CodeDiff") end,
+                    {
+                        buffer = bufnr,
+                        desc = "Worktree [d]iff",
+                    }
+                )
+
+                vim.keymap.set(
+                    "n",
+                    "<leader>gt",
+                    function() Snacks.picker.git_status() end,
+                    {
+                        buffer = bufnr,
+                        desc = "s[t]atus",
+                    }
+                )
+
+                vim.keymap.set(
+                    "n",
+                    "\\gq",
+                    function()
+                        require("plugins.snacks_nvim.git").git_hunks_open_buffers()
+                    end,
+                    { buffer = bufnr, desc = "hunk [q]uickfix: open buffers" }
+                )
+
+                vim.keymap.set(
+                    "n",
+                    "\\go",
+                    function() Snacks.picker.git_log() end,
+                    {
+                        buffer = bufnr,
+                        desc = "l[o]g",
+                    }
+                )
+
+                vim.keymap.set(
+                    "n",
+                    "\\gd",
+                    function() Snacks.picker.git_log_file() end,
+                    {
+                        buffer = bufnr,
+                        desc = "[d]iff file",
+                    }
                 )
             end
 
