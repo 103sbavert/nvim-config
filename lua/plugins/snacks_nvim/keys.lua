@@ -24,31 +24,31 @@ return {
         desc = "Toggle Explorer",
     },
     {
-        "\\\\",
+        "go",
         function() Snacks.picker.buffers() end,
-        desc = "Open buffers",
+        desc = "[o]pen buffers",
     },
     -- Grep pickers
     {
-        "go",
+        "<leader>so",
         function() Snacks.picker.grep_buffers(dropdown_input_conf) end,
-        desc = "Grep: [o]pen buffers",
+        desc = "[o]pen buffers",
     },
     {
-        "gW",
+        "<leader>sw",
         function() Snacks.picker.grep(dropdown_input_conf) end,
-        desc = "Grep: [W]orkspace",
+        desc = "[w]orkspace",
     },
     {
-        "gb",
+        "<leader>/",
         function() Snacks.picker.lines() end,
-        desc = "Grep: [b]uffer",
+        desc = "Grep buffer",
     },
     {
         "gs",
         utils.grep_operator,
         expr = true,
-        desc = "Grep: [s]earch (op)",
+        desc = "[s]earch (op)",
         mode = { "n", "x" },
     },
     {
@@ -97,26 +97,31 @@ return {
     {
         "<leader>lc",
         function() Snacks.picker.lsp_incoming_calls(dropdown_conf) end,
-        desc = "In[c]oming Calls",
+        desc = "In[c]oming calls",
     },
     {
         "<leader>ld",
         function() Snacks.picker.diagnostics(dropdown_conf) end,
-        desc = "workspace [d]iagnostics",
+        desc = "Workspace [d]iagnostics",
     },
     {
         "<leader>lg",
         function() Snacks.picker.lsp_outgoing_calls(dropdown_conf) end,
-        desc = "Out[g]oing Calls",
+        desc = "Out[g]oing calls",
     },
-    -- <leader>p group pickers
+    -- General Pickers
+    {
+        "<leader>.",
+        function() Snacks.picker.resume() end,
+        desc = "[.] Last picker",
+    },
     {
         "\\p",
         function() Snacks.picker.pickers() end,
         desc = "[p]ickers",
     },
     {
-        "<leader>pc",
+        "\\c",
         function()
             Snacks.picker.files({
                 cwd = vim.fn.stdpath("config"),
