@@ -190,3 +190,93 @@ end, {
     complete = "shellcmd",
     desc = "Runs vim.o.shell in an async environment",
 })
+
+-- [[ Lua REPL ]]
+-- Prompt-buffer where each submitted line is run with `:lua`.
+local REPL_PROMPT = ": " -- Nerd Font glyph `nf-seti-lua`
+local repl_ns = vim.api.nvim_create_namespace("LuaRepl")
+local repl_buf
+
+--- @param src string
+--- @return string
+local function repl_source(src)
+    if loadstring("return " .. src) then
+        return ("do local function show(...) for i = 1, select('#', ...) do print(vim.inspect((select(i, ...)))) end end show((function() return %s end)()) end"):format(
+            src
+        )
+    end
+    return src
+end
+
+--- @param src string
+--- @return string[]
+local function repl_run(src)
+    local ok, result =
+        pcall(vim.api.nvim_exec2, "lua " .. repl_source(src), { output = true })
+
+    local text = ok and result.output or tostring(result)
+    local lines = vim.split(text, "\n", { plain = true, trimempty = true })
+    return vim.tbl_map(function(line) return "-- " .. line end, lines)
+end
+
+local function create_lua_repl()
+    local buf = vim.api.nvim_create_buf(false, true)
+    local buf_path = vim.fs.joinpath(vim.fn.stdpath("config"), "LuaRepl.lua")
+
+    vim.api.nvim_buf_set_name(buf, buf_path)
+    vim.bo[buf].buftype = "prompt"
+    vim.bo[buf].bufhidden = "hide"
+    vim.bo[buf].swapfile = false
+    vim.bo[buf].filetype = "lua"
+    vim.b[buf].completion = true
+
+    local function mark_prompt()
+        vim.api.nvim_buf_clear_namespace(buf, repl_ns, 0, -1)
+        vim.api.nvim_buf_set_extmark(
+            buf,
+            repl_ns,
+            vim.api.nvim_buf_line_count(buf) - 1,
+            0,
+            {
+                virt_text = { { REPL_PROMPT, "Comment" } },
+                virt_text_pos = "inline",
+                right_gravity = false,
+            }
+        )
+    end
+
+    vim.fn.prompt_setprompt(buf, "")
+    vim.fn.prompt_setcallback(buf, function(input)
+        if vim.trim(input) ~= "" then
+            vim.api.nvim_buf_set_lines(buf, -2, -2, false, repl_run(input))
+        end
+        vim.schedule(mark_prompt)
+    end)
+    mark_prompt()
+
+    vim.lsp.start(
+        vim.tbl_extend(
+            "force",
+            vim.lsp.config.lua_ls,
+            { root_dir = vim.fn.stdpath("config") }
+        ),
+        { bufnr = buf }
+    )
+
+    return buf
+end
+
+vim.api.nvim_create_user_command("LuaRepl", function()
+    if not (repl_buf and vim.api.nvim_buf_is_valid(repl_buf)) then
+        repl_buf = create_lua_repl()
+    end
+
+    local win = vim.fn.bufwinid(repl_buf)
+    if win ~= -1 then
+        vim.api.nvim_set_current_win(win)
+    else
+        vim.cmd("botright split")
+        vim.api.nvim_win_set_buf(0, repl_buf)
+    end
+    vim.cmd("startinsert!")
+end, { desc = "Open a Lua REPL prompt-buffer (runs input via :lua)" })
