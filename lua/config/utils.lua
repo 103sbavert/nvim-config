@@ -215,8 +215,9 @@ end
 --- @param keys string Key suffix
 --- @param func fun(): (string|nil, boolean|nil) Function returning message and notify flag
 --- @param desc string Keymap description
+--- @param modes? string|string[] see :h :map-modes, defaults to 'normal'
 --- @param opts? { buffer?: integer } Optional mapping options (buffer for a buffer-local toggle)
-function _G.map_toggle_key(keys, func, desc, opts)
+function _G.map_toggle_key(keys, func, desc, modes, opts)
     local function toggle_fn()
         local message, should_notify = func()
         if should_notify and message and message ~= "" then
@@ -229,7 +230,7 @@ function _G.map_toggle_key(keys, func, desc, opts)
         map_opts = { buffer = opts.buffer }
     end
 
-    local toggle_key_group = create_keymap_group("<leader>t", { "n" })
+    local toggle_key_group = create_keymap_group("<leader>t", modes or { "n" })
     toggle_key_group(keys, toggle_fn, desc, map_opts)
 end
 
