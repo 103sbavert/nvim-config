@@ -1,29 +1,28 @@
 # Neovim Config
 
 Personal Neovim configuration focused on modularity and maintainability.
-Originally based on
-[kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim).
+Originally based on [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim).
 
 ## At a Glance
 
-- **Plugin Manager:** [lazy.nvim](https://github.com/folke/lazy.nvim)
-- **Bootstrapping:** Installed via Neovim 0.12+
-  [`vim.pack`](https://neovim.io/doc/user/pack/) API
-- **Theme:** [bamboo.nvim](https://github.com/ribru17/bamboo.nvim) (vulgaris
-  variant)
+- **Plugin manager:** [lazy.nvim](https://github.com/folke/lazy.nvim)
+- **Bootstrap:** Neovim 0.12+'s [`vim.pack`](https://neovim.io/doc/user/pack/)
+  installs lazy.nvim and bamboo.nvim
+- **Theme:** [bamboo.nvim](https://github.com/ribru17/bamboo.nvim), `vulgaris`
+  variant
 
 ## Requirements
 
 - Neovim 0.12 or higher
 - Required binaries: `git`, `make`, `unzip`, `rg`, `nvr`, `lazygit`
-- Optional requirements:
-  - `typst`: (only if using `TypstCompile` or `PandocCompile` with the default
-    pdf engine)
-  - `pandoc` (only if using `PandocCompile`)
+- Optional tools:
+  - `typst` for `TypstCompile`
+  - `pandoc` for `PandocCompile`
+  - `typst` is also needed by `PandocCompile` when using its default PDF engine
 
 ## Installation
 
-Clone the repository into your Neovim configuration directory:
+Clone the repository into your Neovim configuration directory, then start Neovim:
 
 ```bash
 git clone https://github.com/103sbavert/nvim-config.git "${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
@@ -33,36 +32,27 @@ nvim
 ## Directory Structure
 
 ```plain
-nvim
-├─ .*
-├─ README.md
-├─ init.lua
-├─ *-lock.json
-└─ lua
-   └─ config
-      ├─ health.lua
-      ├─ <module>.lua
-      └─ plugins
-         ├─ <simple-plugin>.lua
-         └─ <complex-feature>/
-            ├─ init.lua
-            └─ <helper>.lua
+nvim/
+├── after/                         # Settings applied after Neovim defaults
+│   ├── ftplugin/                  # Filetype-specific settings
+│   │   └── <filetype>.lua
+│   └── queries/                   # Treesitter query customizations
+│       └── <language>/
+│           └── <query>.scm
+├── init.lua                       # Entry point for the configuration
+├── lazy-lock.json                 # Versions of lazy.nvim plugins
+├── nvim-pack-lock.json            # Versions of vim.pack packages
+└── lua/
+    ├── config/                    # Core settings, utilities, and health check
+    │   ├── health.lua
+    │   └── <config-module>.lua
+    └── plugins/                   # lazy.nvim plugin specs and supporting code
+        ├── <plugin-spec>.lua
+        └── <feature>/             # Related specs and code grouped by feature
+            ├── init.lua           # Optional feature entry point
+            └── <support-module>.lua
 ```
 
-### Path Conventions
-
-- `init.lua`: This is the main entry point. It contains basic configuration
-  that does not require external dependencies, theme setup, `lazy.nvim`
-  bootstrapping via `vim.pack`, and module imports.
-- `lua/config/health.lua`: Checks required host binaries, run only by explicit
-  invocation (`:checkhealth`). Also, see [Requirements](#requirements).
-- `lua/config/<module>.lua`: This contains more complex, but still non-plugin
-  settings or re-usable utilities for other modules.
-- `lua/config/plugins/<simple-plugin>.lua`: Single-file plugin configurations.
-  Used when setup logic fits cleanly in one file named after the plugin or
-  feature.
-- `lua/config/plugins/<complex-feature>/`: Multi-file plugin configurations.
-  Used when setup requires modularization across multiple files.
-  - `init.lua`: Main entry point for the feature module.
-  - `<module>.lua`: Reusable utilities or sub-configurations loaded by
-    `init.lua`.
+The health check runs only when requested with `:checkhealth`. Plugin specs are
+organized by plugin or feature, with reusable configuration kept in supporting
+modules.
