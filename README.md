@@ -13,7 +13,7 @@ Originally based on [kickstart.nvim](https://github.com/nvim-lua/kickstart.nvim)
 
 ## Requirements
 
-- Neovim 0.12 or higher
+- Neovim 0.13 or higher
 - Required binaries: `git`, `make`, `unzip`, `rg`, `nvr`, `lazygit`
 - Optional tools:
   - `typst` for `TypstCompile`
