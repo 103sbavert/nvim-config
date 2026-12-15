@@ -125,11 +125,11 @@ return {
 
                 vim.keymap.set(
                     "n",
-                    "\\gi",
+                    "\\gb",
                     function() gitsigns.blame_line({ full = true }) end,
                     {
                         buffer = bufnr,
-                        desc = "blame [i]nline",
+                        desc = "line [b]lame popup",
                     }
                 )
 
