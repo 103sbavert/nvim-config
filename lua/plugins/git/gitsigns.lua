@@ -200,16 +200,14 @@ return {
 
             -- External mappings
             do
-                vim.keymap.set("n", "<leader>gn", "<cmd>Neogit<cr>", {
-                    buffer = bufnr,
-                    desc = "[n]eogit",
-                })
-
                 vim.keymap.set(
                     "n",
-                    "<leader>gc",
-                    function() require("plugins.git.utils").open_commit_tab() end,
-                    { buffer = bufnr, desc = "[c]ommit staged" }
+                    "<leader>gd",
+                    function() vim.cmd("CodeDiff") end,
+                    {
+                        buffer = bufnr,
+                        desc = "[d]iff: all",
+                    }
                 )
 
                 vim.keymap.set(
@@ -218,27 +216,27 @@ return {
                     function() vim.cmd("CodeDiff --cached") end,
                     {
                         buffer = bufnr,
-                        desc = "Staged [D]iff",
+                        desc = "[D]iff: staged",
                     }
                 )
 
                 vim.keymap.set(
                     "n",
-                    "<leader>gd",
-                    function() vim.cmd("CodeDiff") end,
-                    {
-                        buffer = bufnr,
-                        desc = "Worktree [d]iff",
-                    }
-                )
-
-                vim.keymap.set(
-                    "n",
-                    "<leader>gt",
+                    "<leader>gs",
                     function() Snacks.picker.git_status() end,
                     {
                         buffer = bufnr,
-                        desc = "s[t]atus",
+                        desc = "[s]tatus",
+                    }
+                )
+
+                vim.keymap.set(
+                    "n",
+                    "\\gl",
+                    function() Snacks.picker.git_log() end,
+                    {
+                        buffer = bufnr,
+                        desc = "[l]og",
                     }
                 )
 
@@ -253,21 +251,11 @@ return {
 
                 vim.keymap.set(
                     "n",
-                    "\\go",
-                    function() Snacks.picker.git_log() end,
-                    {
-                        buffer = bufnr,
-                        desc = "l[o]g",
-                    }
-                )
-
-                vim.keymap.set(
-                    "n",
                     "\\gd",
                     function() Snacks.picker.git_log_file() end,
                     {
                         buffer = bufnr,
-                        desc = "[d]iff file",
+                        desc = "[d]iff file history",
                     }
                 )
             end

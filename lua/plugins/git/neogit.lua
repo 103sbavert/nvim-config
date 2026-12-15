@@ -5,6 +5,14 @@ return {
         "m00qek/baleia.nvim",
         "folke/snacks.nvim",
     },
+    keys = {
+        { "<leader>gn", "<cmd>Neogit<cr>", desc = "[n]eogit" },
+        {
+            "<leader>gc",
+            function() require("plugins.git.utils").open_commit_tab() end,
+            desc = "[c]ommit staged",
+        },
+    },
     cmd = "Neogit",
     --- @module "neogit"
     --- @type NeogitConfig
