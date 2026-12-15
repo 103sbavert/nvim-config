@@ -47,10 +47,11 @@ map(
 )
 map(
     "n",
-    "<leader>mr",
+    "gr",
     "<cmd>Mdn wikilink find_references<CR>",
     "Show references of WikiLink or current buffer"
 )
+
 map(
     "n",
     "<leader>ln",
