@@ -89,7 +89,7 @@ vim.api.nvim_buf_create_user_command(0, "TypstCompile", compile_typst, {
     nargs = "*",
     complete = "file",
     bang = true,
-    desc = "Compile provided file (default to current buffer)",
+    desc = "Compile provided file (defaults to current buffer)",
 })
 
 vim.b.did_typst_ftplugin = true

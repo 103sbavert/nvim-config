@@ -175,7 +175,7 @@ vim.api.nvim_buf_create_user_command(0, "PandocCompile", compile_markdown, {
     nargs = "*",
     complete = "file",
     bang = true,
-    desc = "Compile provided Markdown file using Pandoc with GFM reader",
+    desc = "Compile provided Markdown file using Pandoc (defaults to current buffer)",
 })
 
 vim.b.did_markdown_ftplugin = true
