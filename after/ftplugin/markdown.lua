@@ -2,24 +2,26 @@ if vim.b.did_markdown_ftplugin then
     return
 end
 
-if vim.fn.executable("pandoc") == 0 then
-    vim.notify(
-        "Pandoc CLI is not installed, skipping PandocCompile user command registration",
-        vim.log.levels.WARN
-    )
-
-    return
+local function surround_pair(left, right)
+    return {
+        input = {
+            { vim.pesc(left) .. ".-" .. vim.pesc(right) },
+            "^" .. vim.pesc(left) .. "().*()" .. vim.pesc(right) .. "$",
+        },
+        output = { left = left, right = right },
+    }
 end
 
-local is_engine_typst = vim.g.pandoc_pdf_engine == nil
-    or vim.g.pandoc_pdf_engine == "typst"
-
-if is_engine_typst and vim.fn.executable("typst") == 0 then
-    vim.notify(
-        "Pandoc engine is 'typst' but Typst CLI is not available, skipping PandocCompile user command registration",
-        vim.log.levels.WARN
-    )
-end
+vim.b.minisurround_config = {
+    custom_surroundings = {
+        s = surround_pair("**", "**"), -- strong
+        e = surround_pair("*", "*"), -- emphasis
+        t = surround_pair("~", "~"), -- strikethrough
+        l = surround_pair("<", ">"), -- auto-link
+        i = surround_pair("`", "`"), -- inline code
+        b = surround_pair("```", "```"), -- code block
+    },
+}
 
 local map = function(mode, lhs, rhs, desc)
     vim.keymap.set(mode, lhs, rhs, { buffer = 0, desc = desc })
@@ -68,26 +70,25 @@ map(
     "Go to next visited Markdown buffer"
 )
 
-local function surround_pair(left, right)
-    return {
-        input = {
-            { vim.pesc(left) .. ".-" .. vim.pesc(right) },
-            "^" .. vim.pesc(left) .. "().*()" .. vim.pesc(right) .. "$",
-        },
-        output = { left = left, right = right },
-    }
+if vim.fn.executable("pandoc") == 0 then
+    vim.notify(
+        "Pandoc CLI is not installed, skipping PandocCompile user command registration",
+        vim.log.levels.WARN
+    )
+
+    return
 end
 
-vim.b.minisurround_config = {
-    custom_surroundings = {
-        s = surround_pair("**", "**"), -- strong
-        e = surround_pair("*", "*"), -- emphasis
-        t = surround_pair("~", "~"), -- strikethrough
-        l = surround_pair("<", ">"), -- auto-link
-        i = surround_pair("`", "`"), -- inline code
-        b = surround_pair("```", "```"), -- code block
-    },
-}
+local use_typst = vim.g.pandoc_pdf_engine == nil
+    or vim.g.pandoc_pdf_engine == "typst"
+
+if use_typst and vim.fn.executable("typst") == 0 then
+    vim.notify(
+        "Pandoc engine is 'typst' but Typst CLI is not available, skipping PandocCompile user command registration",
+        vim.log.levels.WARN
+    )
+
+end
 
 local function resolve_filename(arg_filename)
     if arg_filename and arg_filename ~= "" then
