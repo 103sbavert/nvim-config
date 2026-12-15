@@ -136,7 +136,7 @@ local function on_client_attach(client, bufnr)
 
     if client:supports_method("textDocument/inlayHint", bufnr) then
         if type(_G.map_toggle_key) == "function" then
-            _G.map_toggle_key("h", toggle_hints, "Inlay [h]ints", {
+            _G.map_toggle_key("h", toggle_hints, "Inlay [h]ints", "n", {
                 buffer = bufnr,
             })
         end
