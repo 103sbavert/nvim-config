@@ -206,6 +206,7 @@ return {
                 )
             end
 
+            --- @module "snacks"
             -- External mappings
             do
                 vim.keymap.set(
