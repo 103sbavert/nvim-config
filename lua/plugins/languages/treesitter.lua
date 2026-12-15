@@ -1,16 +1,14 @@
 --- @type LazySpec
 return {
-    main = "nvim-treesitter",
     "nvim-treesitter/nvim-treesitter",
     build = ":TSUpdate",
     init = function() MasonInstall({ "tree-sitter-cli" }) end,
-    config = function(plugin, opts)
+    config = function()
         --- @module "nvim-treesitter"
-        local treesitter = require(plugin.main)
-        treesitter.setup(opts)
+        local treesitter = require("nvim-treesitter")
 
-        -- Ensure basic parsers are installed
-        local parsers = {
+        treesitter.setup()
+        treesitter.install({
             "bash",
             "regex",
             "c",
@@ -28,9 +26,7 @@ return {
             "query",
             "vim",
             "vimdoc",
-        }
-
-        treesitter.install(parsers)
+        })
 
         local function treesitter_try_attach(buf, language)
             if not vim.treesitter.language.add(language) then
@@ -77,5 +73,3 @@ return {
         })
     end,
 }
-
--- new change in this file
