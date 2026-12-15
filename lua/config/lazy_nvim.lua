@@ -62,14 +62,17 @@ local small_plugins = {
         --- @type SmearCursor.Config
         opts = {
             matrix_pixel_threshold = 0.7,
+            smear_between_neighbor_lines = false,
 
-            distance_stop_animating = 0.7,
-            stiffness = 0.5,
-            trailing_stiffness = 0.5,
+            damping = 1.0,
+            distance_stop_animating = 0.8,
+            stiffness = 0.6,
+            trailing_stiffness = 0.6,
 
-            distance_stop_animating_vertical_bar = 0.2,
-            stiffness_insert_mode = 0.7,
-            trailing_stiffness_insert_mode = 0.7,
+            damping_insert_mode = 1.0,
+            distance_stop_animating_vertical_bar = 0.3,
+            stiffness_insert_mode = 0.8,
+            trailing_stiffness_insert_mode = 0.8,
         },
         config = true,
     },
