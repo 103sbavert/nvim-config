@@ -123,10 +123,15 @@ return {
                     "[b]lame buffer"
                 )
 
-                vim.keymap.set("n", "\\gi", function() gitsigns.blame_line({ full = true }) end, {
-                    buffer = bufnr,
-                    desc = "blame [i]nline",
-                })
+                vim.keymap.set(
+                    "n",
+                    "\\gi",
+                    function() gitsigns.blame_line({ full = true }) end,
+                    {
+                        buffer = bufnr,
+                        desc = "blame [i]nline",
+                    }
+                )
 
                 vim.keymap.set("n", "\\gp", gitsigns.preview_hunk, {
                     buffer = bufnr,
