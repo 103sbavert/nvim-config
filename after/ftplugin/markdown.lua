@@ -89,6 +89,7 @@ if use_typst and vim.fn.executable("typst") == 0 then
         vim.log.levels.WARN
     )
 
+    return
 end
 
 local function resolve_filename(arg_filename)
