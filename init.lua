@@ -32,7 +32,7 @@ do
     vim.g.mapleader = " "
     vim.g.maplocalleader = " "
 
-    -- used by lazydev config in module "plugins.languages.lsp"
+    -- Used by lazydev config in module "plugins.languages.lsp"
     vim.g.lazy_lua_ls = true
     -- Set to true if you have a Nerd Font installed and selected in the terminal
     vim.g.have_nerd_font = true
@@ -48,7 +48,7 @@ do
     vim.o.shiftwidth = 4
     vim.o.tabstop = 4
 
-    -- enable relative line numbers
+    -- Enable relative line numbers
     vim.o.relativenumber = true
 
     -- Enable mouse mode, can be useful for resizing splits for example!
@@ -114,17 +114,17 @@ do
     -- Show which line your cursor is on
     vim.o.cursorline = true
 
-    -- if performing an operation that would fail due to unsaved changes in the
+    -- If performing an operation that would fail due to unsaved changes in the
     -- buffer (like `:q`), instead raise a dialog asking if you wish to save
     -- the current file(s)
     --
     -- See `:help 'confirm'`
     vim.o.confirm = true
 
-    -- undo/redo history persists until session closes
+    -- Undo/redo history persists until session closes
     vim.o.undofile = false
 
-    -- number of lines below and above the cursor to always keep in view when
+    -- Number of lines below and above the cursor to always keep in view when
     -- scrolling
     vim.o.scrolloff = 4
 
@@ -140,7 +140,7 @@ do
         severity_sort = true,
     })
 
-    -- set $EDITOR and $GIT_EDITOR to allow external commands launched from
+    -- Set $EDITOR and $GIT_EDITOR to allow external commands launched from
     -- within Neovim to use the running Neovim instance instead of opening
     -- nested instances
     --
@@ -164,7 +164,7 @@ do
         },
     })
 
-    -- disable '[[/]]' mappings from runtime's go ftplugin
+    -- Disable '[[/]]' mappings from runtime's go ftplugin
     --
     -- See: $VIMRUNTIME/ftplugin/go.vim
     vim.g.no_go_maps = 1
