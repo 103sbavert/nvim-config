@@ -83,7 +83,15 @@ return {
                 end
 
                 -- hunk
-                map_git("h", visual_hunk_stage, "[h]unk staging (toggle)", "v")
+                if type(_G.map_toggle_key) == "function" then
+                    _G.map_toggle_key(
+                        "s",
+                        visual_hunk_stage,
+                        "[s]tage hunk",
+                        { "n", "v" },
+                        { buffer = bufnr }
+                    )
+                end
 
                 local function normal_hunk_stage()
                     local locbufnr = vim.api.nvim_get_current_buf()
@@ -262,12 +270,15 @@ return {
 
             -- Toggles
             do
-                map_toggle_key(
-                    "b",
-                    gitsigns.toggle_current_line_blame,
-                    "Current line [b]lame",
-                    { buffer = bufnr }
-                )
+                if type(_G.map_toggle_key) == "function" then
+                    _G.map_toggle_key(
+                        "b",
+                        gitsigns.toggle_current_line_blame,
+                        "line [b]lame hint",
+                        "n",
+                        { buffer = bufnr }
+                    )
+                end
             end
         end,
     },
