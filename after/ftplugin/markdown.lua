@@ -68,31 +68,26 @@ map(
     "Go to next visited Markdown buffer"
 )
 
--- markdown specific keybinds
-map(
-    { "n", "v" },
-    "<leader>mb",
-    "<cmd>Mdn formatting strong_toggle<CR>",
-    "Toggle strong formatting"
-)
-map(
-    { "n", "v" },
-    "<leader>mi",
-    "<cmd>Mdn formatting emphasis_toggle<CR>",
-    "Toggle emphasis formatting"
-)
-map(
-    { "n", "v" },
-    "<leader>mt",
-    "<cmd>Mdn formatting task_list_toggle<CR>",
-    "Toggle task list status"
-)
-map(
-    { "n", "v" },
-    "<leader>mk",
-    "<cmd>Mdn inline_link toggle<CR>",
-    "Toggle inline link"
-)
+local function surround_pair(left, right)
+    return {
+        input = {
+            { vim.pesc(left) .. ".-" .. vim.pesc(right) },
+            "^" .. vim.pesc(left) .. "().*()" .. vim.pesc(right) .. "$",
+        },
+        output = { left = left, right = right },
+    }
+end
+
+vim.b.minisurround_config = {
+    custom_surroundings = {
+        s = surround_pair("**", "**"), -- strong
+        e = surround_pair("*", "*"), -- emphasis
+        t = surround_pair("~", "~"), -- strikethrough
+        l = surround_pair("<", ">"), -- auto-link
+        i = surround_pair("`", "`"), -- inline code
+        b = surround_pair("```", "```"), -- code block
+    },
+}
 
 local function resolve_filename(arg_filename)
     if arg_filename and arg_filename ~= "" then
