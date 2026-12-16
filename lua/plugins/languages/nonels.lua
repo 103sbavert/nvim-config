@@ -16,12 +16,11 @@ return {
     "nvimtools/none-ls.nvim",
     dependencies = {
         "nvim-lua/plenary.nvim",
+        "williamboman/mason.nvim",
         "nvimtools/none-ls-extras.nvim",
     },
-    event = { "BufReadPost", "BufNewFile" },
-
     init = function() MasonInstall(mason_tools) end,
-
+    event = { "BufReadPost", "BufNewFile" },
     config = function()
         local null_ls = require("null-ls")
         local b = null_ls.builtins

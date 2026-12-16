@@ -5,8 +5,10 @@ return {
     {
         "mfussenegger/nvim-dap",
         dependencies = {
+            "williamboman/mason.nvim",
             "theHamsta/nvim-dap-virtual-text",
         },
+        init = function() MasonInstall(mason_daps) end,
         keys = {
             {
                 "<leader>bb",
@@ -36,7 +38,6 @@ return {
                 mode = { "n" },
             },
         },
-        init = function() MasonInstall(mason_daps) end,
         config = function()
             local dap_utils = require("plugins.languages.internal.dap")
             local dap = require("dap")

@@ -2,6 +2,9 @@
 return {
     "nvim-treesitter/nvim-treesitter",
     build = ":TSUpdate",
+    dependencies = {
+        "williamboman/mason.nvim",
+    },
     init = function() MasonInstall({ "tree-sitter-cli" }) end,
     config = function()
         --- @module "nvim-treesitter"
