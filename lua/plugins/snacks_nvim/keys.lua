@@ -134,6 +134,11 @@ return {
         desc = "[h]elp Tags",
     },
     {
+        "<Tab>j",
+        function() Snacks.picker.jumps() end,
+        desc = "[j]ump",
+    },
+    {
         "<Tab>k",
         function() Snacks.picker.keymaps() end,
         desc = "[k]eymaps",
