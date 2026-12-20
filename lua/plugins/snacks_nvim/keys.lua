@@ -116,12 +116,12 @@ return {
         desc = "[.] Last picker",
     },
     {
-        "\\p",
+        "<Tab>p",
         function() Snacks.picker.pickers() end,
         desc = "[p]ickers",
     },
     {
-        "\\c",
+        "<Tab>c",
         function()
             Snacks.picker.files({
                 cwd = vim.fn.stdpath("config"),
@@ -131,17 +131,17 @@ return {
         desc = "[c]onfig Files",
     },
     {
-        "\\h",
+        "<Tab>h",
         function() Snacks.picker.help() end,
         desc = "[h]elp Tags",
     },
     {
-        "\\k",
+        "<Tab>k",
         function() Snacks.picker.keymaps() end,
         desc = "[k]eymaps",
     },
     {
-        "\\m",
+        "<Tab>m",
         function() Snacks.picker.commands() end,
         desc = "User Co[m]mands",
     },

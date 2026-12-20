@@ -45,8 +45,8 @@ return {
             return mapping.desc and vim.trim(mapping.desc) ~= "" -- exclude if no descripton is found
         end,
         spec = {
-            { "<leader>", group = "First leader", mode = "n" },
-            { "\\", group = "Second leader", mode = "n" },
+            { "<leader>", group = "Leader", mode = "n" },
+            { "<Tab>", group = "T-leader", mode = "n" },
 
             -- `g` prefix groups
             -- { "gc", desc = "Comment", mode = "n" },
@@ -128,7 +128,7 @@ return {
             },
 
             -- `\` prefix groups
-            { "\\g", group = "[g]it", mode = "n" },
+            { "<Tab>g", group = "[g]it", mode = "n" },
         },
     },
 }

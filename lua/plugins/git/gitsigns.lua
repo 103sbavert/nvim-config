@@ -133,7 +133,7 @@ return {
 
                 vim.keymap.set(
                     "n",
-                    "\\gb",
+                    "<Tab>gb",
                     function() gitsigns.blame_line({ full = true }) end,
                     {
                         buffer = bufnr,
@@ -141,7 +141,7 @@ return {
                     }
                 )
 
-                vim.keymap.set("n", "\\gp", gitsigns.preview_hunk, {
+                vim.keymap.set("n", "<Tab>gp", gitsigns.preview_hunk, {
                     buffer = bufnr,
                     desc = "[p]review hunk",
                 })
@@ -241,7 +241,7 @@ return {
 
                 vim.keymap.set(
                     "n",
-                    "\\gl",
+                    "<Tab>gl",
                     function() Snacks.picker.git_log() end,
                     {
                         buffer = bufnr,
@@ -251,7 +251,7 @@ return {
 
                 vim.keymap.set(
                     "n",
-                    "\\gq",
+                    "<Tab>gq",
                     function()
                         require("plugins.snacks_nvim.git").git_hunks_open_buffers()
                     end,
@@ -260,7 +260,7 @@ return {
 
                 vim.keymap.set(
                     "n",
-                    "\\gd",
+                    "<Tab>gd",
                     function() Snacks.picker.git_log_file() end,
                     {
                         buffer = bufnr,
