@@ -1,6 +1,4 @@
 local utils = require("plugins.snacks_nvim.utils")
-local dropdown_conf = utils.dropdown_conf
-local dropdown_input_conf = utils.dropdown_input_conf
 
 --- @module "snacks"
 --- @type LazyKeysSpec[]
@@ -31,12 +29,12 @@ return {
     -- Grep pickers
     {
         "<leader>so",
-        function() Snacks.picker.grep_buffers(dropdown_input_conf) end,
+        function() Snacks.picker.grep_buffers() end,
         desc = "[o]pen buffers",
     },
     {
         "<leader>sw",
-        function() Snacks.picker.grep(dropdown_input_conf) end,
+        function() Snacks.picker.grep() end,
         desc = "[w]orkspace",
     },
     {
@@ -59,54 +57,54 @@ return {
     -- LSP jump bindings
     {
         "gd",
-        function() Snacks.picker.lsp_definitions(dropdown_conf) end,
+        function() Snacks.picker.lsp_definitions() end,
         desc = "[g]oto [d]efinition",
     },
     {
         "gD",
-        function() Snacks.picker.lsp_declarations(dropdown_conf) end,
+        function() Snacks.picker.lsp_declarations() end,
         desc = "[g]oto [D]eclaration",
     },
     {
         "gr",
-        function() Snacks.picker.lsp_references(dropdown_conf) end,
+        function() Snacks.picker.lsp_references() end,
         nowait = true,
         desc = "[g]oto [r]eferences",
     },
     {
         "gI",
-        function() Snacks.picker.lsp_implementations(dropdown_conf) end,
+        function() Snacks.picker.lsp_implementations() end,
         desc = "[g]oto [I]mplementation",
     },
     {
         "gy",
-        function() Snacks.picker.lsp_type_definitions(dropdown_conf) end,
+        function() Snacks.picker.lsp_type_definitions() end,
         desc = "[g]oto t[y]pe Definition",
     },
     -- <leader>l LSP group
     {
         "<leader>ls",
-        function() Snacks.picker.lsp_symbols(dropdown_input_conf) end,
+        function() Snacks.picker.lsp_symbols() end,
         desc = "[s]ymbols: buffer",
     },
     {
         "<leader>lS",
-        function() Snacks.picker.lsp_workspace_symbols(dropdown_input_conf) end,
+        function() Snacks.picker.lsp_workspace_symbols() end,
         desc = "[S]ymbols: workspace",
     },
     {
         "<leader>lc",
-        function() Snacks.picker.lsp_incoming_calls(dropdown_conf) end,
+        function() Snacks.picker.lsp_incoming_calls() end,
         desc = "In[c]oming calls",
     },
     {
         "<leader>ld",
-        function() Snacks.picker.diagnostics(dropdown_conf) end,
+        function() Snacks.picker.diagnostics() end,
         desc = "Workspace [d]iagnostics",
     },
     {
         "<leader>lg",
-        function() Snacks.picker.lsp_outgoing_calls(dropdown_conf) end,
+        function() Snacks.picker.lsp_outgoing_calls() end,
         desc = "Out[g]oing calls",
     },
     -- General Pickers

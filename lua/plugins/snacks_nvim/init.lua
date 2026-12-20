@@ -66,7 +66,24 @@ return {
                 ["git_log"] = require("plugins.snacks_nvim.git").git_log_layout,
             },
             sources = {
+                grep = utils.dropdown_input_conf,
+                grep_buffers = utils.dropdown_input_conf,
                 lines = utils.lines_config,
+
+                lsp_declarations = utils.dropdown_conf,
+                lsp_definitions = utils.dropdown_conf,
+                lsp_implementations = utils.dropdown_conf,
+                lsp_incoming_calls = utils.dropdown_conf,
+                lsp_outgoing_calls = utils.dropdown_conf,
+                lsp_references = utils.dropdown_conf,
+                lsp_symbols = vim.tbl_deep_extend(
+                    "force",
+                    { filter = { ["lua"] = true } },
+                    utils.dropdown_input_conf
+                ),
+                lsp_type_definitions = utils.dropdown_conf,
+                lsp_workspace_symbols = utils.dropdown_input_conf,
+
                 buffers = {
                     layout = utils.files_layout,
                     matcher = {
@@ -88,11 +105,7 @@ return {
                     hidden = true,
                     ignored = true,
                     win = {
-                        list = {
-                            keys = {
-                                ["P"] = "toggle_preview",
-                            },
-                        },
+                        list = { keys = { ["P"] = "toggle_preview" } },
                         input = {
                             keys = {
                                 ["P"] = { "toggle_preview", mode = { "n" } },
@@ -100,36 +113,25 @@ return {
                         },
                     },
                 },
+
+                diagnostics = utils.dropdown_conf,
                 diagnostics_buffer = utils.qf_config,
+
                 git_hunks_buffer = utils.qf_config,
                 git_hunks_open_buffers = utils.qf_config,
-                git_status = {
-                    layout = {
-                        preset = "git_log",
-                    },
-                },
+                git_log = { layout = { preset = "git_log" } },
                 git_log_file = {
                     actions = {
                         ["show_diff"] = require("plugins.snacks_nvim.git").git_show_diff,
                     },
                     confirm = "show_diff",
-                    layout = {
-                        preset = "git_log",
-                    },
+                    layout = { preset = "git_log" },
                 },
-                git_log = {
-                    layout = {
-                        preset = "git_log",
-                    },
-                },
+                git_status = { layout = { preset = "git_log" } },
+
                 files = {
                     hidden = show_hidden,
                     ignored = true,
-                },
-                lsp_symbols = {
-                    filter = {
-                        ["lua"] = true,
-                    },
                 },
                 explorer = {
                     layout = utils.files_layout,
