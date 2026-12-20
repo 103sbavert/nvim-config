@@ -231,7 +231,7 @@ return {
 
                 vim.keymap.set(
                     "n",
-                    "<leader>gs",
+                    "<Tab>gs",
                     function() Snacks.picker.git_status() end,
                     {
                         buffer = bufnr,
