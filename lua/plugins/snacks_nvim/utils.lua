@@ -161,6 +161,18 @@ M.files_layout = {
 }
 
 --- @type snacks.picker.Config
+M.lines_config = {
+    layout = "ivy_split",
+    jump = { close = false },
+    auto_close = false,
+    focus = "input",
+    win = {
+        input = { minimal = true },
+        list = { minimal = true },
+    },
+}
+
+--- @type snacks.picker.Config
 M.qf_config = {
     layout = "ivy_split",
     jump = { close = false },

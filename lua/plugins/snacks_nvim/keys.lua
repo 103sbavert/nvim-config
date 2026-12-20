@@ -40,7 +40,7 @@ return {
         desc = "[w]orkspace",
     },
     {
-        "<leader>ss",
+        "g/",
         function() Snacks.picker.lines() end,
         desc = "Current Buffer",
     },

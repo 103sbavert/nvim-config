@@ -66,6 +66,7 @@ return {
                 ["git_log"] = require("plugins.snacks_nvim.git").git_log_layout,
             },
             sources = {
+                lines = utils.lines_config,
                 buffers = {
                     layout = utils.files_layout,
                     matcher = {
