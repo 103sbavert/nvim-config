@@ -82,17 +82,6 @@ return {
                     gitsigns.stage_hunk(range, { greedy = false })
                 end
 
-                -- hunk
-                if type(_G.map_toggle_key) == "function" then
-                    _G.map_toggle_key(
-                        "s",
-                        visual_hunk_stage,
-                        "[s]tage hunk",
-                        { "n", "v" },
-                        { buffer = bufnr }
-                    )
-                end
-
                 local function normal_hunk_stage()
                     local locbufnr = vim.api.nvim_get_current_buf()
                     if not utils.ask_save_stage(locbufnr) then
@@ -102,7 +91,24 @@ return {
                     gitsigns.stage_hunk()
                 end
 
-                map_git("h", normal_hunk_stage, "[h]unk staging (toggle)")
+                -- hunk
+                if type(_G.map_toggle_key) == "function" then
+                    _G.map_toggle_key(
+                        "s",
+                        normal_hunk_stage,
+                        "[s]tage hunk",
+                        { "n" },
+                        { buffer = bufnr }
+                    )
+
+                    _G.map_toggle_key(
+                        "s",
+                        visual_hunk_stage,
+                        "[s]tage hunk",
+                        { "v" },
+                        { buffer = bufnr }
+                    )
+                end
 
                 map_git("s", function()
                     local locbufnr = vim.api.nvim_get_current_buf()
