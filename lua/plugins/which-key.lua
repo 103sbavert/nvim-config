@@ -64,7 +64,7 @@ return {
             { "<leader>d", group = "[d]ebug", mode = { "n" } },
             { "<leader>g", group = "[g]it", mode = { "v", "n" } },
             { "<leader>b", group = "[b]reakpoints", mode = "n" },
-            { "<leader>t", group = "[t]oggle", mode = "n" },
+            { "<leader>t", group = "[t]oggle", mode = { "n", "v" } },
             { "<leader>z", group = "Che[z]moi", mode = "n" },
             { "<leader>s", group = "[s]earch", mode = { "v", "n" } },
             { "<leader>l", group = "[l]SP", mode = { "v", "n" } },
