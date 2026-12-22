@@ -68,7 +68,7 @@ return {
             { "<leader>z", group = "Che[z]moi", mode = "n" },
             { "<leader>s", group = "[s]earch", mode = { "v", "n" } },
             { "<leader>l", group = "[l]SP", mode = { "v", "n" } },
-            { "<leader>w", group = "[w]indows and tabs", mode = { "n", "v" } },
+            { "<leader>w", group = "[w]in & tabs", mode = { "n", "v" } },
             {
                 "<leader>wp",
                 window_action("<M-p>"),
