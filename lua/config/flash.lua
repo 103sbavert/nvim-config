@@ -14,7 +14,8 @@ local function find_matches(buf, pat)
 
     local lines = vim.api.nvim_buf_get_lines(buf, top - 1, bot, false)
     local cur_line = lines[cur[1] - top + 1] or ""
-    local cur_ccol = vim.str_utfindex(cur_line, "utf-8", cur[2], false)
+    -- Character columns: utf-32 units (utf-8 units are bytes)
+    local cur_ccol = vim.str_utfindex(cur_line, "utf-32", cur[2], false)
 
     local check_folds = vim.wo.foldenable
     local fold_cache = {}
@@ -34,7 +35,7 @@ local function find_matches(buf, pat)
             local row = lnum - 1
             local ccol = vim.str_utfindex(
                 lines[lnum - top + 1],
-                "utf-8",
+                "utf-32",
                 m.byteidx,
                 false
             )
