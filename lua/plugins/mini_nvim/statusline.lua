@@ -1,4 +1,6 @@
--- mini.statusline with section overrides:
+-- mini.statusline, laid out as:
+--  [mode] [git diff] [filename] ... [lsp diagnostics fileinfo] [search location]
+-- with section overrides:
 --  fileinfo:    badges for buffer states ([chezmoi], [root]) before the info
 --  location:    selection range in Visual and Select modes
 --  mode:        short mode labels, macro-recording indicator
@@ -6,7 +8,39 @@
 local UT = require("config.utils")
 local statusline = require("mini.statusline")
 
-statusline.setup({ use_icons = vim.g.have_nerd_font })
+-- [[ layout ]]
+
+--- mini's default sections, with lsp and diagnostics beside the file info
+--- @return string
+local function active_content()
+    local mode, mode_hl = statusline.section_mode({ trunc_width = 120 })
+    local git = statusline.section_git({ trunc_width = 40 })
+    local diff = statusline.section_diff({ trunc_width = 75 })
+    local diagnostics = statusline.section_diagnostics({ trunc_width = 75 })
+    local filename = statusline.section_filename({ trunc_width = 140 })
+    local lsp = statusline.section_lsp({ trunc_width = 75 })
+    local fileinfo = statusline.section_fileinfo({ trunc_width = 120 })
+    local search = statusline.section_searchcount({ trunc_width = 75 })
+    local location = statusline.section_location({ trunc_width = 75 })
+
+    return statusline.combine_groups({
+        { hl = mode_hl, strings = { mode } },
+        { hl = "MiniStatuslineDevinfo", strings = { git, diff } },
+        "%<", -- truncate from here
+        { hl = "MiniStatuslineFilename", strings = { filename } },
+        "%=", -- right-align from here
+        {
+            hl = "MiniStatuslineFileinfo",
+            strings = { lsp, diagnostics, fileinfo },
+        },
+        { hl = mode_hl, strings = { search, location } },
+    })
+end
+
+statusline.setup({
+    use_icons = vim.g.have_nerd_font,
+    content = { active = active_content },
+})
 
 -- [[ fileinfo: buffer badges ]]
 
