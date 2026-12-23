@@ -57,26 +57,47 @@ local function has_clients(capability, bufnr)
 end
 
 --- @param bufnr integer
+--- @param mode string
+--- @param lhs string
+--- @return vim.api.keyset.get_keymap? keymap Buffer-local mapping for lhs, if any
+local function get_buf_keymap(bufnr, mode, lhs)
+    local lhsraw = vim.keycode(lhs)
+    for _, keymap in ipairs(vim.api.nvim_buf_get_keymap(bufnr, mode)) do
+        if keymap.lhsraw == lhsraw then
+            return keymap
+        end
+    end
+end
+
+--- Sets or deletes the buffer-local LSP action keymaps of bufnr according to
+--- the capabilities of its attached clients. Buffer-local mappings not created
+--- here (e.g. from an ftplugin) are left untouched.
+--- @param bufnr integer
 function M.sync_keymaps(bufnr)
     if not vim.api.nvim_buf_is_valid(bufnr) then
         return
     end
 
     for key, lsp_config in pairs(lsp_actions) do
-        if lsp_config.action then
-            if not has_clients(lsp_config.capability, bufnr) then
-                pcall(vim.keymap.del, lsp_config.modes, key, { buffer = bufnr })
-                goto continue
-            end
+        local modes = lsp_config.modes or "n"
+        modes = type(modes) == "table" and modes or { modes }
+        local enabled = has_clients(lsp_config.capability, bufnr)
 
-            vim.keymap.set(
-                lsp_config.modes or "n",
-                key,
-                function() lsp_config.action(bufnr) end,
-                { buffer = bufnr, desc = lsp_config.description }
-            )
+        for _, mode in ipairs(modes) do
+            local existing = get_buf_keymap(bufnr, mode, key)
+            local owned = existing and existing.desc == lsp_config.description
+
+            if enabled and (not existing or owned) then
+                vim.keymap.set(
+                    mode,
+                    key,
+                    function() lsp_config.action(bufnr) end,
+                    { buffer = bufnr, desc = lsp_config.description }
+                )
+            elseif not enabled and owned then
+                vim.keymap.del(mode, key, { buffer = bufnr })
+            end
         end
-        ::continue::
     end
 end
 
