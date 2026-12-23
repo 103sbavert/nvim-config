@@ -23,9 +23,9 @@ map(
     { desc = "Open terminal" }
 )
 
--- Sane gg and G behavior
+-- Sane gg and G behavior (operators keep the builtin linewise motions)
 -- Move to the last character of the last line
-map({ "n", "o", "v" }, "G", function()
+map({ "n", "x" }, "G", function()
     local last_line = vim.api.nvim_buf_line_count(0)
     local last_col = #vim.api.nvim_buf_get_lines(0, -2, -1, false)[1] - 1
     vim.api.nvim_win_set_cursor(0, { last_line, math.max(0, last_col) })
@@ -33,7 +33,7 @@ end, { noremap = true })
 
 -- Move to the first character of the first line
 map(
-    { "n", "o", "v" },
+    { "n", "x" },
     "gg",
     function() vim.api.nvim_win_set_cursor(0, { 1, 0 }) end,
     { noremap = true }
