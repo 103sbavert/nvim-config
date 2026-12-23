@@ -55,11 +55,14 @@ map(
 
 -- C-] as an alias for Esc
 map(
-    { "i", "n", "c", "v", "o" },
+    { "i", "n", "v", "o" },
     "<C-]>",
     "<Esc>",
     { desc = "Alias for <Esc>", remap = true, silent = true }
 )
+
+-- A mapped <Esc> executes the cmdline (`:help c_<Esc>`), <C-c> abandons it
+map("c", "<C-]>", "<C-c>", { desc = "Abandon cmdline" })
 
 -- C-] to exit term mode
 -- Capslock can be mapped to <C-]> using keyd or a similar tool
