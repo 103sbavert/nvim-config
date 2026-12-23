@@ -71,6 +71,9 @@ end
 --- @param buf integer
 --- @param lines string[]
 local function write_preview_error(buf, lines)
+    if #lines == 0 then
+        lines = { "chezmoi execute-template failed" }
+    end
     write_preview(buf, lines)
     local last = #lines - 1
     vim.api.nvim_buf_set_extmark(buf, error_ns, 0, 0, {
