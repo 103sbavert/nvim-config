@@ -3,8 +3,6 @@ return {
     "lewis6991/gitsigns.nvim",
     dependencies = {
         "folke/snacks.nvim",
-        "NeogitOrg/neogit",
-        "esmuellert/codediff.nvim",
     },
     event = { "VeryLazy" },
     --- @type Gitsigns.Config
