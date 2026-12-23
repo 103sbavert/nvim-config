@@ -40,10 +40,10 @@ map(
 )
 
 -- Custom character and line motion remaps
-map({ "n", "o", "v" }, "=", "g_", { desc = "Last non-ws character" })
-map({ "n", "o", "v" }, "-", "_", { desc = "First non-ws character" })
-map({ "n", "o", "v" }, "_", "-", { desc = "Start of previous line" })
-map({ "n", "o", "v" }, "g_", "=", { desc = "Indent (op)" })
+map({ "n", "o", "x" }, "=", "g_", { desc = "Last non-ws character" })
+map({ "n", "o", "x" }, "-", "_", { desc = "First non-ws character" })
+map({ "n", "o", "x" }, "_", "-", { desc = "Start of previous line" })
+map({ "n", "o", "x" }, "g_", "=", { desc = "Indent (op)" })
 
 -- Terminal kitty-keyboard-protocol fix (<C-@> -> <C-Space>)
 map(
@@ -104,8 +104,8 @@ end, { silent = true, desc = "E[x]it tab" })
 -- [[ Merged LazyVim Enhancements ]]
 
 -- Better indenting (preserves visual selection)
-map("v", "<", "<gv", { desc = "Outdent selection" })
-map("v", ">", ">gv", { desc = "Indent selection" })
+map("x", "<", "<gv", { desc = "Outdent selection" })
+map("x", ">", ">gv", { desc = "Indent selection" })
 
 -- Move Lines
 map(
@@ -123,13 +123,13 @@ map(
 map("i", "<M-j>", "<esc><cmd>m .+1<cr>==gi", { desc = "Move line down" })
 map("i", "<M-k>", "<esc><cmd>m .-2<cr>==gi", { desc = "Move line up" })
 map(
-    "v",
+    "x",
     "<M-j>",
     ":<C-u>execute \"'<,'>move '>+\" . v:count1<cr>gv=gv",
     { desc = "Move selection down" }
 )
 map(
-    "v",
+    "x",
     "<M-k>",
     ":<C-u>execute \"'<,'>move '<-\" . (v:count1 + 1)<cr>gv=gv",
     { desc = "Move selection up" }
@@ -143,7 +143,7 @@ map(
     { expr = true, desc = "Next Match" }
 )
 map(
-    { "v", "o" },
+    { "x", "o" },
     "n",
     "'Nn'[v:searchforward]",
     { expr = true, desc = "Next Match" }
@@ -155,7 +155,7 @@ map(
     { expr = true, desc = "Prev Match" }
 )
 map(
-    { "v", "o" },
+    { "x", "o" },
     "N",
     "'nN'[v:searchforward]",
     { expr = true, desc = "Prev Match" }
@@ -163,25 +163,25 @@ map(
 
 -- Smart wrapped line movement (moves visual lines on wrap, logical lines on count)
 map(
-    { "n", "v" },
+    { "n", "x" },
     "j",
     "v:count == 0 ? 'gj' : 'j'",
     { expr = true, silent = true, desc = "Down" }
 )
 map(
-    { "n", "v" },
+    { "n", "x" },
     "<Down>",
     "v:count == 0 ? 'gj' : 'j'",
     { expr = true, silent = true, desc = "Down" }
 )
 map(
-    { "n", "v" },
+    { "n", "x" },
     "k",
     "v:count == 0 ? 'gk' : 'k'",
     { expr = true, silent = true, desc = "Up" }
 )
 map(
-    { "n", "v" },
+    { "n", "x" },
     "<Up>",
     "v:count == 0 ? 'gk' : 'k'",
     { expr = true, silent = true, desc = "Up" }

@@ -52,14 +52,14 @@ return {
             -- Navigation
             do
                 vim.keymap.set(
-                    { "n", "v" },
+                    { "n", "x" },
                     "]c",
                     utils.nav_hunk("next"),
                     { buffer = bufnr, expr = true, desc = "Next hunk" }
                 )
 
                 vim.keymap.set(
-                    { "n", "v" },
+                    { "n", "x" },
                     "[c",
                     utils.nav_hunk("prev"),
                     { buffer = bufnr, expr = true, desc = "Previous hunk" }
@@ -105,7 +105,7 @@ return {
                         "s",
                         visual_hunk_stage,
                         "[s]tage hunk",
-                        { "v" },
+                        { "x" },
                         { buffer = bufnr }
                     )
                 end
@@ -192,7 +192,7 @@ return {
                             gitsigns.reset_hunk(range, { greedy = false }, done)
                         end
                     )
-                end, "[r]eset selection", "v")
+                end, "[r]eset selection", "x")
             end
 
             -- Text object

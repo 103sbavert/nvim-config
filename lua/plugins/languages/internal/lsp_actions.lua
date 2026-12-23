@@ -37,11 +37,11 @@ local lsp_actions = {
             })
         end,
         capability = "textDocument/codeAction",
-        modes = { "n", "v" },
+        modes = { "n", "x" },
     },
     ["<leader>f"] = {
         description = "[f]ormat buffer",
-        modes = { "n", "v" },
+        modes = { "n", "x" },
         capability = "textDocument/formatting",
         action = function(bufnr) formatting.FormatBuffer(bufnr, true) end,
     },
