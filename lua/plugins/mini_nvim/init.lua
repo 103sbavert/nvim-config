@@ -4,6 +4,12 @@ return {
     dependencies = {
         {
             "nvim-treesitter/nvim-treesitter-textobjects",
+            init = function()
+                -- Disable '[[/]]' mappings from runtime's go ftplugin
+                --
+                -- See: $VIMRUNTIME/ftplugin/go.vim
+                vim.g.no_go_maps = 1
+            end,
         },
     },
     config = function()

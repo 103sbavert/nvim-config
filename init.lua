@@ -175,11 +175,6 @@ do
             [".*%.tmpl"] = "gotmpl",
         },
     })
-
-    -- Disable '[[/]]' mappings from runtime's go ftplugin
-    --
-    -- See: $VIMRUNTIME/ftplugin/go.vim
-    vim.g.no_go_maps = 1
 end
 
 require("config.autocmds")
