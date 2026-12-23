@@ -71,7 +71,7 @@ local debug_overrides = {
 }
 
 function M.add_dap_keymaps()
-    for mode, mappings in pairs(debug_overrides()) do
+    for mode, mappings in pairs(debug_overrides) do
         for lhs, map in pairs(mappings) do
             vim.keymap.set(mode, lhs, map.rhs, map.opts)
         end
@@ -79,7 +79,7 @@ function M.add_dap_keymaps()
 end
 
 function M.del_dap_keymaps()
-    for mode, mappings in pairs(debug_overrides()) do
+    for mode, mappings in pairs(debug_overrides) do
         for lhs, _ in pairs(mappings) do
             pcall(vim.keymap.del, mode, lhs)
         end
