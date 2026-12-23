@@ -1,7 +1,9 @@
 --- @type LazySpec
 return {
     "smart-splits-nvim/smart-splits.nvim",
-    lazy = false,
+    -- Setup waits on two synchronous tmux calls (@pane-is-vim); VeryLazy keeps
+    -- them off the startup path
+    event = "VeryLazy",
     dependencies = {
         { "smart-splits-nvim/backend-tmux" },
     },
