@@ -8,98 +8,65 @@ if vim.fn.executable("sudo") == 0 then
     return
 end
 
-local await = utils.await
-local async_run = function(fn) utils.async_run(fn, { error_title = "Sudo" }) end
-
 local group = vim.api.nvim_create_augroup("SudoWritePlugin", { clear = true })
 
 local function notify(msg, level) vim.notify(msg, level, { title = "Sudo" }) end
 
---- @return string? err
-local function write_file(path, content)
-    local open_err, fd = await(vim.uv.fs_open, path, "w", 384)
-    if open_err then
-        return "Failed to open temp file: " .. open_err
+--- @param path string
+--- @return boolean
+local function is_writable(path)
+    if vim.uv.fs_stat(path) then
+        return vim.uv.fs_access(path, "W") == true
     end
-
-    local write_err, bytes_written = await(vim.uv.fs_write, fd, content, 0)
-    local sync_err = not write_err and await(vim.uv.fs_fsync, fd) or nil
-    vim.uv.fs_close(fd)
-
-    if write_err then
-        return "Failed to write temp file: " .. write_err
-    end
-    if not bytes_written or bytes_written < #content then
-        return string.format(
-            "Incomplete write to temp file (%s/%s bytes)",
-            tostring(bytes_written),
-            #content
-        )
-    end
-    if sync_err then
-        return "Failed to sync temp file: " .. sync_err
-    end
-
-    return nil
+    return vim.uv.fs_access(vim.fs.dirname(path), "W") == true
 end
 
+--- Writes buf to path with Nvim's own writer, so 'fileformat',
+--- 'fileencoding', 'bomb' and 'fixendofline' apply as for a normal write.
 --- @param buf integer
-local function remove_temp(buf)
-    local path = vim.b[buf].su_temp_path
-    if not path then
-        return
-    end
-
-    local ok, unlink_err = vim.uv.fs_unlink(path)
-    vim.b[buf].su_temp_path = nil
-
-    if not ok then
-        notify(
-            "Failed to remove temp file " .. path .. ": " .. unlink_err,
-            vim.log.levels.WARN
-        )
-    end
+--- @param path string
+--- @param bang boolean
+--- @return string? err
+local function write_buffer(buf, path, bang)
+    local cmd = ("noautocmd keepalt silent write%s %s"):format(
+        bang and "!" or "",
+        vim.fn.fnameescape(path)
+    )
+    local ok, err = pcall(
+        vim.api.nvim_buf_call,
+        buf,
+        function() vim.cmd(cmd) end
+    )
+    return not ok and tostring(err) or nil
 end
 
+--- Synchronous, so `:wq` only quits after the file is written.
+--- @param buf integer
+--- @param target string
 --- @return "ok"|"cancel"|"error" status
 --- @return string? msg
-local function save(buf, real_path)
-    local temp_path = vim.b[buf].su_temp_path
+local function save(buf, target)
+    -- Inside Nvim's private (0700) temp dir
+    local temp_path = vim.fn.tempname()
 
-    if not temp_path then
-        local mkstemp_err, fd, path = await(vim.uv.fs_mkstemp, "/tmp/su.XXXXXX")
-        if mkstemp_err or not fd then
-            return "error",
-                "Sudo write failed: " .. (mkstemp_err or "unknown error")
-        end
-
-        vim.uv.fs_close(fd)
-        temp_path = path
-        vim.b[buf].su_temp_path = path
-    end
-
-    local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
-    local content = table.concat(lines, "\n")
-    if vim.bo[buf].endofline then
-        content = content .. "\n"
-    end
-
-    local write_err = write_file(temp_path, content)
+    local write_err = write_buffer(buf, temp_path, true)
     if write_err then
         return "error", "Sudo write failed: " .. write_err
     end
 
     local pass =
-        vim.fn.inputsecret("Enter sudo password to save " .. real_path .. ": ")
+        vim.fn.inputsecret("Enter sudo password to save " .. target .. ": ")
     if pass == "" then
+        vim.uv.fs_unlink(temp_path)
         return "cancel"
     end
 
-    local obj = await(
-        vim.system,
-        { "sudo", "-k", "-S", "cp", "-f", temp_path, real_path },
-        { stdin = pass .. "\n" }
-    )
+    local obj = vim.system(
+        { "sudo", "-k", "-S", "cp", "-f", temp_path, target },
+        { stdin = pass .. "\n", text = true }
+    ):wait()
+    vim.uv.fs_unlink(temp_path)
+
     if obj.code ~= 0 then
         return "error",
             "Sudo write failed, buffer still modified; :w to retry.\n"
@@ -109,42 +76,42 @@ local function save(buf, real_path)
     return "ok"
 end
 
-local function write_cmd(buf)
-    if vim.b[buf].su_pending then
+--- BufWriteCmd handler. <amatch> is the file being written, which differs from
+--- the buffer's file for `:w {file}`.
+--- @param args vim.api.keyset.create_autocmd.callback_args
+local function write_cmd(args)
+    local buf = args.buf
+    local target = vim.fn.fnamemodify(args.match, ":p")
+    local is_buf_file = target == utils.get_current_file({ buf = buf })
+
+    if is_writable(target) then
+        local err = write_buffer(buf, target, vim.v.cmdbang == 1)
+        if err then
+            notify(err, vim.log.levels.ERROR)
+        elseif is_buf_file then
+            vim.bo[buf].modified = false
+        end
         return
     end
-    vim.b[buf].su_pending = true
 
-    async_run(function()
-        vim.b[buf].su_pending = nil
+    local status, msg = save(buf, target)
 
-        local real_path = utils.get_current_file({ buf = buf })
-        if not real_path then
-            notify(
-                "Cannot determine file path for buffer",
-                vim.log.levels.ERROR
-            )
-            return
-        end
-
-        local status, msg = save(buf, real_path)
-
-        if status == "ok" then
+    if status == "ok" then
+        -- `:w {file}` leaves the buffer's own file modified (`:help cpo-+`)
+        if is_buf_file then
             vim.bo[buf].readonly = false
             vim.bo[buf].modified = false
-
-            notify("Successfully saved " .. real_path, vim.log.levels.INFO)
-        else
-            if status == "cancel" then
-                notify(
-                    "Operation cancelled. No password provided.",
-                    vim.log.levels.WARN
-                )
-            else
-                notify(msg, vim.log.levels.ERROR)
-            end
         end
-    end)
+
+        notify("Successfully saved " .. target, vim.log.levels.INFO)
+    elseif status == "cancel" then
+        notify(
+            "Operation cancelled. No password provided.",
+            vim.log.levels.WARN
+        )
+    else
+        notify(msg, vim.log.levels.ERROR)
+    end
 end
 
 --- @return boolean 'true' if BufWriteCmd was overridden for any buffer, false otherwise
@@ -168,14 +135,7 @@ local function config_su_mode(buf)
     vim.api.nvim_create_autocmd("BufWriteCmd", {
         group = group,
         buffer = buf,
-        callback = function() write_cmd(buf) end,
-    })
-
-    vim.api.nvim_create_autocmd({ "BufUnload", "BufDelete" }, {
-        group = group,
-        buffer = buf,
-        once = true,
-        callback = function() remove_temp(buf) end,
+        callback = write_cmd,
     })
 
     return true
