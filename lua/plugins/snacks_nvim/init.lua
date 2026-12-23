@@ -24,7 +24,7 @@ return {
             replace_netrw = true,
             trash = true,
         },
-        indent = { enabled = true },
+        indent = { enabled = false }, -- indent-blankline draws indent guides
         input = { enabled = true },
         picker = {
             enabled = true,
