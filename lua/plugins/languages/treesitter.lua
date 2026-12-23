@@ -31,7 +31,13 @@ return {
             "vimdoc",
         })
 
+        -- Also runs after an async parser install, when buf may be gone or
+        -- no longer current
         local function treesitter_try_attach(buf, language)
+            if not vim.api.nvim_buf_is_valid(buf) then
+                return
+            end
+
             if not vim.treesitter.language.add(language) then
                 return
             end
@@ -44,7 +50,7 @@ return {
             ) ~= nil
 
             if has_indent_query then
-                vim.bo.indentexpr =
+                vim.bo[buf].indentexpr =
                     "v:lua.require'nvim-treesitter'.indentexpr()"
             end
         end
