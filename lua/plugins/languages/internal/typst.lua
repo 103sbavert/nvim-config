@@ -3,8 +3,14 @@ local M = {}
 --- @param _ lsp.InitializeParams
 --- @param config vim.lsp.ClientConfig
 local function before_init(_, config)
+    -- root_dir is nil for files outside a project
+    local dirs = { vim.fn.getcwd() }
+    if config.root_dir then
+        table.insert(dirs, 1, config.root_dir)
+    end
+
     local font_paths = require("config.utils").get_env_paths(
-        { config.root_dir, vim.fn.getcwd() },
+        dirs,
         ".typstrc",
         "TYPST_FONT_PATHS"
     )
