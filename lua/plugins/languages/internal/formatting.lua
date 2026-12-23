@@ -47,11 +47,30 @@ local function visual_range()
     return math.min(a, b), math.max(a, b)
 end
 
---- @return integer? start_line, integer? end_line
-local function formatexpr_range()
-    if vim.v.lnum > 0 and vim.v.count > 0 then
-        return vim.v.lnum, vim.v.lnum + vim.v.count - 1
-    end
+--- Whether bufnr has a client, matching its filetype's preferred formatter,
+--- that supports method.
+--- @param bufnr integer
+--- @param method vim.lsp.protocol.Method.ClientToServer
+--- @return boolean
+local function has_formatter(bufnr, method)
+    local clients = vim.lsp.get_clients({
+        bufnr = bufnr,
+        name = ft_formatters[vim.bo[bufnr].filetype],
+        method = method,
+    })
+    return #clients > 0
+end
+
+--- @param bufnr integer
+--- @return boolean
+function M.can_format(bufnr)
+    return has_formatter(bufnr, "textDocument/formatting")
+end
+
+--- @param bufnr integer
+--- @return boolean
+function M.can_range_format(bufnr)
+    return has_formatter(bufnr, "textDocument/rangeFormatting")
 end
 
 --- Formats bufnr, optionally asynchronously. If selection ranges are present,
@@ -77,14 +96,17 @@ function M.FormatBuffer(bufnr, async, range)
     if not (start_line and end_line) then
         start_line, end_line = visual_range()
     end
-    if not (start_line and end_line) then
-        start_line, end_line = formatexpr_range()
-    end
 
     if start_line and end_line then
+        local last = vim.api.nvim_buf_get_lines(
+            bufnr,
+            end_line - 1,
+            end_line,
+            false
+        )[1] or ""
         format_opts.range = {
             ["start"] = { start_line, 0 },
-            ["end"] = { end_line, #vim.fn.getline(end_line) },
+            ["end"] = { end_line, #last },
         }
     end
 

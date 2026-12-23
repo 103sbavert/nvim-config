@@ -1,12 +1,56 @@
 local formatting = require("plugins.languages.internal.formatting")
 local lsp_actions = require("plugins.languages.internal.lsp_actions")
 
+local FORMAT_EXPR = "v:lua.format_expr_fn()"
+
+-- 'formatexpr' values owned by LSP: ours and the one Neovim sets on attach
+-- (before LspAttach) when the option is empty. See `:help lsp-defaults`.
+local LSP_FORMAT_EXPRS = {
+    [FORMAT_EXPR] = true,
+    ["v:lua.vim.lsp.formatexpr()"] = true,
+}
+
+--- 'formatexpr' handler, set only on buffers with a range-formatting client.
+--- Returning 1 makes Vim use its builtin formatting (insert/replace-mode
+--- auto-wrap).
 _G.format_expr_fn = function()
-    if vim.fn.mode() == "i" then
+    if vim.fn.mode():find("^[iR]") then
         return 1
     end
-    formatting.FormatBuffer(vim.api.nvim_get_current_buf(), false)
+
+    formatting.FormatBuffer(vim.api.nvim_get_current_buf(), false, {
+        start_line = vim.v.lnum,
+        end_line = vim.v.lnum + vim.v.count - 1,
+    })
     return 0
+end
+
+--- Syncs the capability-dependent LSP state of bufnr (action keymaps,
+--- 'formatexpr', format on save) with its currently attached clients.
+--- @param bufnr integer
+local function sync_buffer(bufnr)
+    if not vim.api.nvim_buf_is_valid(bufnr) then
+        return
+    end
+
+    lsp_actions.sync_keymaps(bufnr)
+
+    if formatting.can_range_format(bufnr) then
+        vim.bo[bufnr].formatexpr = FORMAT_EXPR
+    elseif LSP_FORMAT_EXPRS[vim.bo[bufnr].formatexpr] then
+        vim.bo[bufnr].formatexpr = ""
+    end
+
+    local format_group = "lsp-format-buf-" .. bufnr
+    if formatting.can_format(bufnr) then
+        vim.api.nvim_create_autocmd("BufWritePre", {
+            group = vim.api.nvim_create_augroup(format_group, { clear = true }),
+            buffer = bufnr,
+            callback = function(args) formatting.FormatBuffer(args.buf, false) end,
+        })
+    else
+        pcall(vim.api.nvim_del_augroup_by_name, format_group)
+    end
 end
 
 local function highlight_cursor_symbol(client, bufnr)
@@ -71,9 +115,7 @@ end
 --- @param client vim.lsp.Client
 --- @param bufnr integer
 local function on_client_attach(client, bufnr)
-    lsp_actions.sync_keymaps(bufnr)
-
-    vim.bo[bufnr].formatexpr = "v:lua.format_expr_fn()"
+    sync_buffer(bufnr)
 
     if client:supports_method("textDocument/documentHighlight", bufnr) then
         local highlight_augroup = vim.api.nvim_create_augroup(
@@ -141,19 +183,6 @@ local function on_client_attach(client, bufnr)
             })
         end
     end
-
-    if client:supports_method("textDocument/formatting", bufnr) then
-        local format_augroup = vim.api.nvim_create_augroup(
-            "lsp-format-buf-" .. bufnr,
-            { clear = true }
-        )
-
-        vim.api.nvim_create_autocmd("BufWritePre", {
-            group = format_augroup,
-            buffer = bufnr,
-            callback = function(args) formatting.FormatBuffer(args.buf, false) end,
-        })
-    end
 end
 
 local lsp_highlight_augroup =
@@ -169,6 +198,14 @@ vim.api.nvim_create_autocmd("LspAttach", {
         end
 
         on_client_attach(client, event.buf)
+    end,
+})
+
+vim.api.nvim_create_autocmd("LspDetach", {
+    group = lsp_highlight_augroup,
+    -- The detaching client is still attached while LspDetach runs
+    callback = function(event)
+        vim.schedule(function() sync_buffer(event.buf) end)
     end,
 })
 
@@ -206,12 +243,10 @@ vim.lsp.handlers["client/unregisterCapability"] = (function(overridden)
         end
 
         if ctx.bufnr then
-            if vim.api.nvim_buf_is_valid(ctx.bufnr) then
-                lsp_actions.sync_keymaps(ctx.bufnr)
-            end
+            sync_buffer(ctx.bufnr)
         else
             for bufnr in pairs(client.attached_buffers) do
-                lsp_actions.sync_keymaps(bufnr)
+                sync_buffer(bufnr)
             end
         end
 
