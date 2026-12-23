@@ -135,6 +135,8 @@ return {
                     "[b]lame buffer"
                 )
 
+                map_git("p", gitsigns.preview_hunk, "[p]review hunk")
+
                 vim.keymap.set(
                     "n",
                     "<Tab>gb",
@@ -144,11 +146,6 @@ return {
                         desc = "line [b]lame popup",
                     }
                 )
-
-                vim.keymap.set("n", "<Tab>gp", gitsigns.preview_hunk, {
-                    buffer = bufnr,
-                    desc = "[p]review hunk",
-                })
             end
 
             map_git(
