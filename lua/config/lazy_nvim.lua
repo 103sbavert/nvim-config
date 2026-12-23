@@ -124,6 +124,13 @@ local pseudo_plugins = {
     },
 }
 
+-- lazy.nvim resets 'runtimepath' on setup, dropping plugins already loaded by
+-- vim.pack (e.g. the colorscheme); lazy.nvim re-adds itself
+local vim_pack_paths = vim.iter(vim.pack.get(nil, { info = false }))
+    :filter(function(p) return p.active and p.spec.name ~= "lazy.nvim" end)
+    :map(function(p) return p.path end)
+    :totable()
+
 require("lazy").setup({
     --- @type LazySpec[]
     spec = {
@@ -134,5 +141,10 @@ require("lazy").setup({
     defaults = {
         cond = default_cond,
         lazy = false,
+    },
+    performance = {
+        rtp = {
+            paths = vim_pack_paths,
+        },
     },
 })
