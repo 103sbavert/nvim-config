@@ -149,6 +149,8 @@ require("lazy").setup({
     performance = {
         rtp = {
             paths = vim_pack_paths,
+            -- netrw: replaced by snacks explorer; rplugin: no remote plugins
+            disabled_plugins = { "netrwPlugin", "rplugin", "tohtml", "tutor" },
         },
     },
 })
