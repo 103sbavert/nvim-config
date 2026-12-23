@@ -7,16 +7,26 @@ local statusline = require("mini.statusline")
 -- Set `use_icons` to true if you have a Nerd Font
 statusline.setup({ use_icons = vim.g.have_nerd_font })
 
-local ok, bamboo = pcall(require, "bamboo.palette")
-if ok and bamboo.vulgaris then
-    vim.api.nvim_set_hl(0, "StatuslineRoot", {
-        fg = bamboo.vulgaris.contrast,
-        bg = bamboo.vulgaris.red,
-        bold = true,
-    })
-else
-    vim.api.nvim_set_hl(0, "StatuslineRoot", { link = "ErrorMsg" })
+local function set_root_hl()
+    local ok, bamboo = pcall(require, "bamboo.palette")
+    if ok and bamboo.vulgaris then
+        vim.api.nvim_set_hl(0, "StatuslineRoot", {
+            fg = bamboo.vulgaris.contrast,
+            bg = bamboo.vulgaris.red,
+            bold = true,
+        })
+    else
+        vim.api.nvim_set_hl(0, "StatuslineRoot", { link = "ErrorMsg" })
+    end
 end
+
+set_root_hl()
+
+-- `:colorscheme` clears user-defined highlight groups
+vim.api.nvim_create_autocmd("ColorScheme", {
+    group = vim.api.nvim_create_augroup("StatuslineRootHl", { clear = true }),
+    callback = set_root_hl,
+})
 
 local orig_section_fileinfo = statusline.section_fileinfo
 

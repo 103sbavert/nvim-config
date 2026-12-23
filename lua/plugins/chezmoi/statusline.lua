@@ -3,6 +3,15 @@ local CZM_STATUSLINE_HI = "%#MiniStatuslineChezmoi# [chezmoi] %*"
 local highlight_initialized = false
 local src_buf_cache = {}
 
+local function set_chezmoi_hl()
+    local vulgaris = require("bamboo.palette").vulgaris
+    vim.api.nvim_set_hl(
+        0,
+        "MiniStatuslineChezmoi",
+        { fg = vulgaris.contrast, bg = vulgaris.purple, bold = true }
+    )
+end
+
 local function initialize_statusline()
     if highlight_initialized then
         return
@@ -10,12 +19,16 @@ local function initialize_statusline()
 
     highlight_initialized = true
 
-    local vulgaris = require("bamboo.palette").vulgaris
-    vim.api.nvim_set_hl(
-        0,
-        "MiniStatuslineChezmoi",
-        { fg = vulgaris.contrast, bg = vulgaris.purple, bold = true }
-    )
+    set_chezmoi_hl()
+
+    -- `:colorscheme` clears user-defined highlight groups
+    vim.api.nvim_create_autocmd("ColorScheme", {
+        group = vim.api.nvim_create_augroup(
+            "ChezmoiStatuslineHl",
+            { clear = true }
+        ),
+        callback = set_chezmoi_hl,
+    })
 
     local statusline = require("mini.statusline")
     local og_fileinfo_cb = statusline.section_fileinfo
