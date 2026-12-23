@@ -17,7 +17,9 @@ local ls_config = {
     lua_ls = lua_ls.lsp_config,
 }
 
-local mason_lsps = vim.list_extend(vim.tbl_keys(ls_config), { "roslyn_ls" })
+-- C# is served by easy-dotnet, which runs its own roslyn (`dotnet-easydotnet
+-- roslyn start`)
+local mason_lsps = vim.tbl_keys(ls_config)
 
 --- @type LazySpec
 return {
