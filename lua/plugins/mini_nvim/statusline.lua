@@ -1,7 +1,7 @@
--- mini.statusline with three section overrides:
---  fileinfo: badges for buffer states ([chezmoi], [root]) before the file info
---  location: selection range in Visual and Select modes
---  mode:     macro-recording indicator
+-- mini.statusline with section overrides:
+--  fileinfo:    badges for buffer states ([chezmoi], [root]) before the info
+--  location:    selection range in Visual and Select modes
+--  mode:        short mode labels, macro-recording indicator
 
 local UT = require("config.utils")
 local statusline = require("mini.statusline")
@@ -147,9 +147,26 @@ statusline.section_location = function()
     return ("%d:%d-%d:%d"):format(first[2], first[3], last[2], last[3])
 end
 
--- [[ mode: macro recording ]]
+-- [[ mode: short labels, macro recording ]]
 -- Nvim's own "recording @x" message is dropped when 'cmdheight' is 0 (no
 -- cmdline row to draw it in)
+
+--- Label per mode() (its first character); the highlight is mini's
+local MODE_LABELS = {
+    ["n"] = "NORM",
+    ["v"] = "VIS",
+    ["V"] = "V-L",
+    [UT.CTRL_V] = "V-B",
+    ["s"] = "SEL",
+    ["S"] = "S-L",
+    [UT.CTRL_S] = "S-B",
+    ["i"] = "INS",
+    ["R"] = "REP",
+    ["c"] = "CMD",
+    ["r"] = "PROM",
+    ["!"] = "SH!",
+    ["t"] = "TERM",
+}
 
 local default_mode = statusline.section_mode
 
@@ -159,5 +176,7 @@ statusline.section_mode = function(args)
     if register ~= "" then
         return "REC @" .. register, "MiniStatuslineModeReplace"
     end
-    return default_mode(args)
+
+    local label, hl = default_mode(args)
+    return MODE_LABELS[vim.fn.mode()] or label, hl
 end
