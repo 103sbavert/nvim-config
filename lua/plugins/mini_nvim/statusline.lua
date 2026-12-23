@@ -2,6 +2,7 @@
 --  [mode] [git diff] [filename] ... [lsp diagnostics fileinfo] [search location]
 -- with section overrides:
 --  fileinfo:    badges for buffer states ([chezmoi], [root]) before the info
+--  diff:        diff glyphs with counts in git sign colors, hidden when clean
 --  lsp:         plug glyph, one dot per attached server
 --  location:    selection range in Visual and Select modes
 --  mode:        short mode labels, macro-recording indicator
@@ -66,32 +67,6 @@ local BADGES = {
     },
 }
 
---- Badge colors come from the bamboo palette when available.
-local function set_badge_hls()
-    local ok, palette = pcall(require, "bamboo.palette")
-    local colors = ok and palette.vulgaris
-
-    for _, badge in ipairs(BADGES) do
-        if colors then
-            vim.api.nvim_set_hl(0, badge.hl, {
-                fg = colors.contrast,
-                bg = colors[badge.color],
-                bold = true,
-            })
-        else
-            vim.api.nvim_set_hl(0, badge.hl, { link = badge.fallback })
-        end
-    end
-end
-
-set_badge_hls()
-
--- `:colorscheme` clears user-defined highlight groups
-vim.api.nvim_create_autocmd("ColorScheme", {
-    group = vim.api.nvim_create_augroup("StatuslineBadgeHl", { clear = true }),
-    callback = set_badge_hls,
-})
-
 --- Statusline item: badge label in its highlight group, then back to the
 --- fileinfo group
 local BADGE_FMT = "%%#%s# [%s] %%#MiniStatuslineFileinfo#"
@@ -120,6 +95,100 @@ statusline.section_fileinfo = function(args)
     return table.concat(parts, " ")
 end
 
+-- [[ colored counts ]]
+
+--- @class StatuslineCount
+--- @field key string|integer Key of the number in the counts table
+--- @field sign string Text before the number
+--- @field hl string Highlight group of the item
+--- @field from string Group whose foreground the item takes
+--- @field fallback? string Group used when `from` has no foreground
+
+--- @param specs StatuslineCount[] Items in display order
+--- @param counts table<string|integer, integer>
+--- @param group string Highlight group of the surrounding statusline group
+--- @return string `<sign><n>` items for non-zero counts, "" when all are zero
+local function colored_counts(specs, counts, group)
+    local parts = {}
+    for _, spec in ipairs(specs) do
+        local n = counts[spec.key] or 0
+        if n > 0 then
+            parts[#parts + 1] = ("%%#%s#%s%d"):format(spec.hl, spec.sign, n)
+        end
+    end
+    if #parts == 0 then
+        return ""
+    end
+    return table.concat(parts, " ") .. "%#" .. group .. "#"
+end
+
+--- Gives each item the foreground of its source group on the background of the
+--- statusline group it is shown in.
+--- @param specs StatuslineCount[]
+--- @param group string
+local function set_count_hls(specs, group)
+    local bg = vim.api.nvim_get_hl(0, { name = group, link = false }).bg
+    for _, spec in ipairs(specs) do
+        local fg = vim.api.nvim_get_hl(0, { name = spec.from, link = false }).fg
+        if not fg and spec.fallback then
+            fg =
+                vim.api.nvim_get_hl(0, { name = spec.fallback, link = false }).fg
+        end
+        vim.api.nvim_set_hl(0, spec.hl, { fg = fg, bg = bg })
+    end
+end
+
+-- [[ diff: colored counts ]]
+
+--- `oct-diff_added`, `oct-diff_modified`, `oct-diff_removed` glyphs with a
+--- Nerd Font, else `+`, `~`, `-`
+local NF = vim.g.have_nerd_font
+local DIFF_SIGNS = {
+    added = NF and "\u{F457} " or "+",
+    changed = NF and "\u{F459} " or "~",
+    removed = NF and "\u{F458} " or "-",
+}
+
+--- gitsigns counts, taking the colors of the git signs (core diff groups when
+--- the colorscheme lacks them)
+--- @type StatuslineCount[]
+local DIFF_COUNTS = {
+    {
+        key = "added",
+        sign = DIFF_SIGNS.added,
+        hl = "StatuslineDiffAdd",
+        from = "GitSignsAdd",
+        fallback = "Added",
+    },
+    {
+        key = "changed",
+        sign = DIFF_SIGNS.changed,
+        hl = "StatuslineDiffChange",
+        from = "GitSignsChange",
+        fallback = "Changed",
+    },
+    {
+        key = "removed",
+        sign = DIFF_SIGNS.removed,
+        hl = "StatuslineDiffDelete",
+        from = "GitSignsDelete",
+        fallback = "Removed",
+    },
+}
+
+local default_diff = statusline.section_diff
+
+--- @diagnostic disable-next-line: duplicate-set-field
+statusline.section_diff = function(args)
+    -- mini decides visibility (truncation, git buffer); counts show without an
+    -- icon
+    local status = vim.b.gitsigns_status_dict
+    if default_diff(args) == "" or not status then
+        return ""
+    end
+    return colored_counts(DIFF_COUNTS, status, "MiniStatuslineDevinfo")
+end
+
 -- [[ lsp: plug glyph, dots ]]
 
 --- `md-power_plug_outline`; nil keeps mini's text label without a Nerd Font
@@ -134,6 +203,37 @@ statusline.section_lsp = function(args)
     local lsp = default_lsp(opts)
     return (lsp:gsub("%+", "\u{B7}"))
 end
+
+-- [[ highlights ]]
+
+--- Badges use the bamboo palette when available; the other items sit on the
+--- background of their statusline group.
+local function set_highlights()
+    local ok, palette = pcall(require, "bamboo.palette")
+    local colors = ok and palette.vulgaris
+
+    for _, badge in ipairs(BADGES) do
+        if colors then
+            vim.api.nvim_set_hl(0, badge.hl, {
+                fg = colors.contrast,
+                bg = colors[badge.color],
+                bold = true,
+            })
+        else
+            vim.api.nvim_set_hl(0, badge.hl, { link = badge.fallback })
+        end
+    end
+
+    set_count_hls(DIFF_COUNTS, "MiniStatuslineDevinfo")
+end
+
+set_highlights()
+
+-- `:colorscheme` clears user-defined highlight groups
+vim.api.nvim_create_autocmd("ColorScheme", {
+    group = vim.api.nvim_create_augroup("StatuslineHl", { clear = true }),
+    callback = set_highlights,
+})
 
 -- [[ location: selection range ]]
 -- Normal:                LINE:COLUMN
