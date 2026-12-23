@@ -164,7 +164,6 @@ M.files_layout = {
 M.lines_config = {
     layout = "ivy_split",
     jump = { close = false },
-    auto_close = false,
     focus = "input",
     win = {
         input = { minimal = true },
