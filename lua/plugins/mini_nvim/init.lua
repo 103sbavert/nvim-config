@@ -11,13 +11,21 @@ return {
         require("plugins.mini_nvim.around_in")
         require("plugins.mini_nvim.statusline")
 
-        require("mini.surround").setup({
-            mappings = {
-                add = "s", -- conflicts with builtin substitute; intended
-                find = "s/",
-                find_left = "s?",
-                update_n_lines = "sn", -- no default mapping; custom
-            },
+        -- Setup scans all global keymaps once per created mapping (~8 ms);
+        -- keep it off the startup path
+        vim.api.nvim_create_autocmd("User", {
+            pattern = "VeryLazy",
+            once = true,
+            callback = function()
+                require("mini.surround").setup({
+                    mappings = {
+                        add = "s", -- conflicts with builtin substitute; intended
+                        find = "s/",
+                        find_left = "s?",
+                        update_n_lines = "sn", -- no default mapping; custom
+                    },
+                })
+            end,
         })
 
         require("mini.comment").setup()
