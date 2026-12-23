@@ -3,6 +3,8 @@ local shared = require("plugins.chezmoi.utils")
 local chezmoi_apply_grp = vim.api.nvim_create_augroup("apply_czm_src", {
     clear = true,
 })
+local czm_src_buf_grp =
+    vim.api.nvim_create_augroup("czm_src_buf", { clear = true })
 
 --- Decides what to do with a saved source file.
 --- @param file string
@@ -61,6 +63,17 @@ local function chezmoi_apply_aucmd_cb(args)
     end, { error_title = "Chezmoi" })
 end
 
+--- Sets `b:czm_src` (read by the statusline badge) to whether buf's file lies
+--- inside the source directory.
+--- @param buf integer
+--- @param src_dir string
+local function mark_src_buf(buf, src_dir)
+    local name = vim.api.nvim_buf_get_name(buf)
+    vim.b[buf].czm_src = vim.bo[buf].buftype == ""
+        and name ~= ""
+        and shared.is_path_inside_dir(name, src_dir)
+end
+
 shared.get_src_dir(function(src_dir)
     if not src_dir or src_dir == "" then
         return
@@ -71,6 +84,20 @@ shared.get_src_dir(function(src_dir)
         pattern = vim.fs.joinpath(src_dir, "*"),
         callback = chezmoi_apply_aucmd_cb,
     })
+
+    -- BufFilePost: `:saveas` and `:file` move a buffer in or out
+    local events = { "BufReadPost", "BufNewFile", "BufFilePost" }
+    vim.api.nvim_create_autocmd(events, {
+        group = czm_src_buf_grp,
+        callback = function(args) mark_src_buf(args.buf, src_dir) end,
+    })
+
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        if vim.api.nvim_buf_is_loaded(buf) then
+            mark_src_buf(buf, src_dir)
+        end
+    end
+    vim.cmd.redrawstatus()
 end)
 
 -- local chezmoi_edit_grp = vim.api.nvim_create_augroup("open_czm_src", {

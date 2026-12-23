@@ -78,7 +78,7 @@ end
 --- @param path string? absolute path that is to be checked
 --- @param dir string? absoltue path to the base directory within which {path} must be present
 --- @return boolean
-local function is_path_inside_dir(path, dir)
+function M.is_path_inside_dir(path, dir)
     if not path or not dir then
         return false
     end
@@ -120,7 +120,7 @@ function M.is_src_file_async(file, src_dir)
         return false
     end
 
-    return is_path_inside_dir(file_abs, dir_abs)
+    return M.is_path_inside_dir(file_abs, dir_abs)
 end
 
 --- Resolve target file to its chezmoi source counterpart(s).
@@ -174,7 +174,7 @@ local function should_ignore_src_async(file, src_dir)
         return false
     end
 
-    if not is_path_inside_dir(file, dir) then
+    if not M.is_path_inside_dir(file, dir) then
         return false
     end
 

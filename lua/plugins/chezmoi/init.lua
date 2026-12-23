@@ -1,4 +1,5 @@
 local src_dir = vim.env.CHEZMOI_SOURCE_DIR
+local src_files = src_dir and vim.fs.joinpath(src_dir, "*")
 
 --- @type LazySpec
 return {
@@ -23,9 +24,11 @@ return {
         return true
     end,
     main = "nvim-chezmoi",
-    -- Without a known source dir, load only through keys/cmd (`BufReadPre *`
+    -- Without a known source dir, load only through keys/cmd (a `*` pattern
     -- would load on every file)
-    event = src_dir and ("BufReadPre " .. vim.fs.joinpath(src_dir, "*")) or nil,
+    event = src_files
+            and { "BufReadPre " .. src_files, "BufNewFile " .. src_files }
+        or nil,
     opts = {
         debug = false,
         source_path = src_dir,
@@ -62,7 +65,6 @@ return {
     config = function(plugin, opts)
         --- @module "nvim-chezmoi"
         require(plugin.main).setup(opts)
-        require("plugins.chezmoi.statusline")
         require("plugins.chezmoi.template")
         require("plugins.chezmoi.autocmd")
     end,
