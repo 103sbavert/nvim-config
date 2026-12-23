@@ -94,9 +94,8 @@ local function render_template(buf_file)
 
     local buf = preview_buf
     local lines = vim.api.nvim_buf_get_lines(src_bufnr, 0, -1, false)
-    local content = table.concat(lines, "\n")
 
-    get_cmd_execute_template():async({ content }, function(result)
+    local function on_rendered(result)
         local buf_still_valid = preview_buf ~= nil
             and vim.api.nvim_buf_is_valid(preview_buf)
 
@@ -133,7 +132,11 @@ local function render_template(buf_file)
             vim.wo[preview_win].winbar = vim.fs.basename(buf_file)
                 .. " template preview"
         end
-    end)
+    end
+
+    -- Template on stdin: as an argument, content starting with `-` (e.g. YAML
+    -- `---`) parses as flags and size is capped by the argv limit
+    get_cmd_execute_template():async({}, on_rendered, lines)
 end
 
 --- Creates the render augroup and registers BufReadPost+BufWritePost on the src_dir pattern.
