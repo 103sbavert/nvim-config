@@ -135,56 +135,71 @@ local EXEC_EXIT_FMT = "\n" .. SGR_GREY .. "[exit %d]" .. SGR_RESET .. "\n"
 --- truecolor sequences from the child are interpreted instead of stored raw.
 --- @param cmd_str string command run in the terminal to format using $ <cmd>
 --- @return integer `buffer number` of the opened buffer
+--- @return integer `window id` of the window showing the buffer
 --- @return integer? `channel id` of the opened channel, nil if channel could not be opened
 local function setup_exec_window(cmd_str)
     local buf = vim.api.nvim_create_buf(true, true)
     vim.bo[buf].bufhidden = "wipe"
     vim.bo[buf].filetype = "ExecOut"
 
-    vim.api.nvim_buf_set_name(buf, ("%s: $ %s"):format(vim.o.shell, cmd_str))
+    -- Unique, so the same command can run in several windows
+    local base_name = ("%s: $ %s"):format(vim.o.shell, cmd_str)
+    local name, n = base_name, 1
+    while vim.fn.bufexists(name) == 1 do
+        n = n + 1
+        name = ("%s (%d)"):format(base_name, n)
+    end
+    vim.api.nvim_buf_set_name(buf, name)
 
     -- The terminal inherits the window size, so it must be displayed first.
-    vim.api.nvim_open_win(buf, true, { split = "below" })
+    local win = vim.api.nvim_open_win(buf, true, { split = "below" })
     local chan = vim.api.nvim_open_term(buf, {})
     if chan == 0 then
-        return buf, nil
+        return buf, win, nil
     end
 
     vim.api.nvim_chan_send(chan, EXEC_PROMPT_FMT:format(cmd_str))
 
-    return buf, chan
+    return buf, win, chan
 end
 
 vim.api.nvim_create_user_command("X", function(opts)
-    local args = {}
-    for _, argw in ipairs(opts.fargs) do
-        table.insert(args, vim.fn.expandcmd(argw))
-    end
-    local arg_str = table.concat(args, " ")
+    -- Expand the whole string: per-argument expansion loses quoted whitespace
+    local arg_str = vim.fn.expandcmd(opts.args)
 
-    local buf, chan = setup_exec_window(arg_str)
+    local buf, win, chan = setup_exec_window(arg_str)
     if not chan then
         vim.notify("X: could not open terminal buffer", vim.log.levels.ERROR)
         return
     end
 
-    local feed = vim.schedule_wrap(function(data)
-        if not data then
-            return
+    local function feed(data)
+        if vim.api.nvim_buf_is_valid(buf) then
+            pcall(vim.api.nvim_chan_send, chan, data)
         end
+    end
 
-        if not vim.api.nvim_buf_is_valid(buf) then
-            return
-        end
+    -- A pty makes the child detect a terminal (colors, progress bars); pagers
+    -- would wait for input that never comes
+    local job = vim.fn.jobstart({ vim.o.shell, vim.o.shellcmdflag, arg_str }, {
+        pty = true,
+        width = vim.api.nvim_win_get_width(win),
+        height = vim.api.nvim_win_get_height(win),
+        env = { PAGER = "cat", GIT_PAGER = "cat" },
+        on_stdout = function(_, data) feed(table.concat(data, "\n")) end,
+        on_exit = function(_, code) feed(EXEC_EXIT_FMT:format(code)) end,
+    })
 
-        pcall(vim.api.nvim_chan_send, chan, data)
-    end)
+    if job <= 0 then
+        feed("X: could not start " .. vim.o.shell .. "\n")
+        return
+    end
 
-    vim.system({ vim.o.shell, vim.o.shellcmdflag, arg_str }, {
-        text = true,
-        stdout = function(_, data) feed(data) end,
-        stderr = function(_, data) feed(data) end,
-    }, function(obj) feed(EXEC_EXIT_FMT:format(obj.code)) end)
+    vim.api.nvim_create_autocmd("BufWipeout", {
+        buffer = buf,
+        once = true,
+        callback = function() vim.fn.jobstop(job) end,
+    })
 end, {
     nargs = "+",
     complete = "shellcmd",
