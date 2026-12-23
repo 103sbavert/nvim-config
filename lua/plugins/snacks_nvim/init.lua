@@ -6,17 +6,16 @@ return {
     "folke/snacks.nvim",
     priority = 1000,
     lazy = false,
-    keys = function()
+    init = function()
         -- Get rid of keyboard LSP shortcuts I don't like
-        vim.keymap.del("n", "grn")
-        vim.keymap.del("n", "grx")
-        vim.keymap.del({ "n", "x" }, "gra")
-        vim.keymap.del("n", "grr")
-        vim.keymap.del("n", "gri")
-        vim.keymap.del("n", "grt")
-
-        return require("plugins.snacks_nvim.keys")
+        pcall(vim.keymap.del, "n", "grn")
+        pcall(vim.keymap.del, "n", "grx")
+        pcall(vim.keymap.del, { "n", "x" }, "gra")
+        pcall(vim.keymap.del, "n", "grr")
+        pcall(vim.keymap.del, "n", "gri")
+        pcall(vim.keymap.del, "n", "grt")
     end,
+    keys = function() return require("plugins.snacks_nvim.keys") end,
     --- @type snacks.Config
     opts = {
         bigfile = { enabled = true },
