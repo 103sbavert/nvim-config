@@ -64,7 +64,8 @@ do
     vim.o.showmode = false
 
     -- Sync clipboard between OS and Neovim.
-    --  Schedule the setting after `UiEnter` because it can increase startup-time.
+    --  Scheduled to the first event-loop tick because it can increase
+    --  startup-time.
     --  Remove this option if you want your OS clipboard to remain independent.
     --
     -- See `:help 'clipboard'`
@@ -127,7 +128,7 @@ do
     -- See `:help 'confirm'`
     vim.o.confirm = true
 
-    -- Undo/redo history persists until session closes
+    -- Keep undo history in memory only: it is lost when the buffer is unloaded
     vim.o.undofile = false
 
     -- Number of lines below and above the cursor to always keep in view when
