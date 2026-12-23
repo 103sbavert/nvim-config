@@ -5,6 +5,7 @@
 --  git:         branch glyph in the Git logo color
 --  diff:        diff glyphs with counts in git sign colors, hidden when clean
 --  lsp:         plug glyph, one dot per attached server
+--  diagnostics: severity glyphs with counts in diagnostic colors
 --  location:    selection range in Visual and Select modes
 --  mode:        short mode labels, macro-recording indicator
 
@@ -227,6 +228,35 @@ statusline.section_lsp = function(args)
     return (lsp:gsub("%+", "\u{B7}"))
 end
 
+-- [[ diagnostics: glyphs and counts ]]
+
+local DIAGNOSTIC_GLYPHS = UT.lsp_diagnostic_glyphs[vim.g.have_nerd_font == true]
+
+--- Per severity, most severe first: `<glyph> <n>` in its Diagnostic* color
+--- @type StatuslineCount[]
+local DIAGNOSTIC_COUNTS = vim.tbl_map(function(name)
+    local severity = vim.diagnostic.severity[name]
+    local suffix = name:sub(1, 1) .. name:sub(2):lower() -- e.g. "Error"
+    return {
+        key = severity,
+        sign = DIAGNOSTIC_GLYPHS[severity] .. " ",
+        hl = "StatuslineDiagnostic" .. suffix,
+        from = "Diagnostic" .. suffix,
+    }
+end, { "ERROR", "WARN", "INFO", "HINT" })
+
+local default_diagnostics = statusline.section_diagnostics
+
+--- @diagnostic disable-next-line: duplicate-set-field
+statusline.section_diagnostics = function(args)
+    -- mini decides visibility (truncation, disabled, none present)
+    if default_diagnostics(args) == "" then
+        return ""
+    end
+    local counts = vim.diagnostic.count(0)
+    return colored_counts(DIAGNOSTIC_COUNTS, counts, "MiniStatuslineFileinfo")
+end
+
 -- [[ highlights ]]
 
 --- Badges use the bamboo palette when available; the other items sit on the
@@ -255,6 +285,7 @@ local function set_highlights()
     vim.api.nvim_set_hl(0, "StatuslineGitIcon", git_icon)
 
     set_count_hls(DIFF_COUNTS, "MiniStatuslineDevinfo")
+    set_count_hls(DIAGNOSTIC_COUNTS, "MiniStatuslineFileinfo")
 end
 
 set_highlights()
