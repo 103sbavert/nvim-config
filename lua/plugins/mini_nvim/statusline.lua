@@ -57,8 +57,9 @@ vim.api.nvim_create_autocmd("ColorScheme", {
     callback = set_badge_hls,
 })
 
---- Statusline item: badge label in its highlight group
-local BADGE_FMT = "%%#%s# [%s] %%*"
+--- Statusline item: badge label in its highlight group, then back to the
+--- fileinfo group
+local BADGE_FMT = "%%#%s# [%s] %%#MiniStatuslineFileinfo#"
 
 --- @param buf integer
 --- @return string[] Badge items for the active buffer states
