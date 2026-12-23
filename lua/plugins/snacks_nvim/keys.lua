@@ -28,19 +28,9 @@ return {
     },
     -- Grep pickers
     {
-        "<leader>so",
-        function() Snacks.picker.grep_buffers() end,
-        desc = "[o]pen buffers",
-    },
-    {
-        "<leader>sw",
-        function() Snacks.picker.grep() end,
-        desc = "[w]orkspace",
-    },
-    {
-        "g/",
-        function() Snacks.picker.lines() end,
-        desc = "Current Buffer",
+        "<leader>s",
+        utils.select_grep_target,
+        desc = "[s]earch",
     },
     {
         "gs",

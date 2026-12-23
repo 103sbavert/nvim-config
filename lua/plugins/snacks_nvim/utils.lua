@@ -207,30 +207,41 @@ M.dropdown_input_conf = {
 }
 
 --- A place the grep operator can search, offered after the motion.
----@class GrepTarget
----@field text string label shown in the target picker
----@field source string snacks picker source, e.g. "grep"
----@field opts? snacks.picker.Config picker config; omit for the source's default
----@field regex boolean `true`: the source searches with rg, so the query is
+--- @class GrepTarget
+--- @field mnemonic string single-character selector key
+--- @field label string label shown after the mnemonic in the target picker
+--- @field source string snacks picker source, e.g. "grep"
+--- @field opts? snacks.picker.Config picker config; omit for the source's default
+--- @field regex boolean `true`: the source searches with rg, so the query is
 --- regex-escaped into `search`. `false`: the picker filters its own items,
 --- so the query goes unescaped into `pattern`.
 
---- Targets offered by the `<leader>/` operator, in display order.
----@type GrepTarget[]
+--- Targets offered by the `grep_opfunc` operator, in display order.
+--- None of characters inside [,] accross all the optiosn must be present in
+--- the rest of `GrepTarget.label` so pressing the char alone only filters the
+--- option that has it
+--- @type GrepTarget[]
 local grep_targets = {
     {
-        text = "Search in workspace",
+        mnemonic = "z",
+        label = "Workspace",
         source = "grep",
         regex = true,
         opts = M.dropdown_input_conf,
     },
     {
-        text = "Search in open buffers",
+        mnemonic = "v",
+        label = "Open buffers",
         source = "grep_buffers",
         regex = true,
         opts = M.dropdown_input_conf,
     },
-    { text = "Search in buffer", source = "lines", regex = false },
+    {
+        mnemonic = "m",
+        label = "Current buffer",
+        source = "lines",
+        regex = false,
+    },
 }
 
 local region_types = { char = "v", line = "V", block = "\22" }
@@ -245,11 +256,17 @@ end
 --- Opens `target` seeded with `query` as a literal match; the matcher is
 --- non-fuzzy.
 ---@param target GrepTarget
----@param query string
+---@param query string?
 local function open_target(target, query)
-    local seed = target.regex and { search = escape_regex(query) }
-        or { pattern = query }
-    seed.matcher = { fuzzy = false }
+    local seed = { matcher = { fuzzy = false } }
+
+    if query ~= nil then
+        if target.regex then
+            seed.search = escape_regex(query)
+        else
+            seed.pattern = query
+        end
+    end
 
     Snacks.picker.pick(
         target.source,
@@ -257,50 +274,71 @@ local function open_target(target, query)
     )
 end
 
---- Reads the single-line text covered by the last motion or selection.
+--- Reads the single-line text (operand) covered by the last motion or selection.
 ---@param motion_type "char"|"line"|"block"
 ---@return string? text, string? err
-local function operator_text(motion_type)
+local function get_op_text(motion_type)
     local start_pos = vim.fn.getpos("'[")
     local end_pos = vim.fn.getpos("']")
+
     if start_pos[2] ~= end_pos[2] then
         return nil, "multi-line text is not supported"
     end
+
     local text = vim.fn.getregion(start_pos, end_pos, {
         type = region_types[motion_type],
     })[1]
+
     if not text or text == "" then
         return nil
     end
+
     return text
+end
+
+--- Opens the Snacks selector with grep targets to search in
+--- @param prompt string prompt to show in the selector winodw
+--- @param query? string query string to use for intiiating the search
+function M.select_grep_target(prompt, query)
+    Snacks.picker.select(grep_targets, {
+        prompt = prompt or "Select grep target",
+        format_item = function(target, supports_chunks)
+            if supports_chunks then
+                return {
+                    { "[" .. target.mnemonic .. "]", "SnacksPickerLabel" },
+                    { " " .. target.label },
+                }
+            end
+            return "[" .. target.mnemonic .. "] " .. target.label
+        end,
+    }, function(target)
+        if target then
+            open_target(target, query)
+        end
+    end)
 end
 
 --- `operatorfunc` target: asks which `grep_targets` entry to search the
 --- motion's text in, then opens it.
 ---@param motion_type "char"|"line"|"block"
-function M.grep_opfunc(motion_type)
-    local query, err = operator_text(motion_type)
+local function grep_opfunc(motion_type)
+    local query, err = get_op_text(motion_type)
+
     if err then
         vim.notify("Grep: " .. err, vim.log.levels.WARN)
     end
+
     if not query then
         return
     end
 
-    Snacks.picker.select(grep_targets, {
-        prompt = "Grep: " .. query,
-        format_item = function(target) return target.text end,
-    }, function(target)
-        if target then
-            vim.schedule(function() open_target(target, query) end)
-        end
-    end)
+    M.select_grep_target("Grep: " .. query, query)
 end
 
 --- `expr` mapping for the grep operator.
 ---@return string
 function M.grep_operator()
-    vim.o.operatorfunc = "v:lua.require'plugins.snacks_nvim.utils'.grep_opfunc"
+    vim.o.operatorfunc = grep_opfunc
     return "g@"
 end
 
