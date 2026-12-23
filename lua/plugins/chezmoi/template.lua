@@ -15,6 +15,12 @@ local preview_buf = nil
 local preview_win = nil
 local syncing = false
 
+--- Incremented per render; results of superseded renders are dropped
+local render_seq = 0
+--- `changedtick` of each source buffer at its last render
+--- @type table<integer, integer>
+local rendered_tick = {}
+
 local template_grp =
     vim.api.nvim_create_augroup("czm_template", { clear = true })
 
@@ -97,8 +103,15 @@ local function render_template(buf_file)
 
     local buf = preview_buf
     local lines = vim.api.nvim_buf_get_lines(src_bufnr, 0, -1, false)
+    rendered_tick[src_bufnr] = vim.b[src_bufnr].changedtick
+    render_seq = render_seq + 1
+    local seq = render_seq
 
     local function on_rendered(result)
+        if seq ~= render_seq then
+            return
+        end
+
         local buf_still_valid = preview_buf ~= nil
             and vim.api.nvim_buf_is_valid(preview_buf)
 
@@ -155,6 +168,13 @@ local function enable_render_autocmds(pattern)
             pattern = pattern,
             callback = function(args)
                 if not is_preview_mode then
+                    return
+                end
+
+                -- CursorHold(I) debounces edits; skip when nothing changed
+                local unchanged = rendered_tick[args.buf]
+                    == vim.b[args.buf].changedtick
+                if args.event ~= "BufWinEnter" and unchanged then
                     return
                 end
 
