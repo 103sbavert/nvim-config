@@ -80,7 +80,24 @@ return {
         "williamboman/mason-lspconfig.nvim",
         "jay-babu/mason-nvim-dap.nvim",
     },
-    event = "VimEnter",
+    cmd = {
+        "MasonToolsInstall",
+        "MasonToolsInstallSync",
+        "MasonToolsUpdate",
+        "MasonToolsUpdateSync",
+        "MasonToolsClean",
+    },
+    -- Resolving the tool list loads the mason registry; keep it off startup
+    init = function()
+        vim.defer_fn(
+            function()
+                require("lazy").load({
+                    plugins = { "mason-tool-installer.nvim" },
+                })
+            end,
+            6000
+        )
+    end,
     opts = function()
         return {
             ensure_installed = vim.tbl_filter(
@@ -99,6 +116,7 @@ return {
     config = function(_, opts)
         local installer = require("mason-tool-installer")
         installer.setup(opts)
-        vim.defer_fn(function() installer.check_install(true, false) end, 6000)
+        -- nil (not true/false): honour debounce_hours and auto_update
+        installer.check_install(nil, false)
     end,
 }
