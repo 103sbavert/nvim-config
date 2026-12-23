@@ -29,10 +29,9 @@ return {
             "config.utils",
             "j-hui/fidget.nvim",
             "williamboman/mason.nvim",
-            "rachartier/tiny-inline-diagnostic.nvim",
         },
         init = function() MasonInstall(mason_lsps) end,
-        event = "VimEnter",
+        event = { "BufReadPre", "BufNewFile" },
         config = function()
             require("plugins.languages.internal.autocmds")
 

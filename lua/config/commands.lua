@@ -269,9 +269,11 @@ local function create_lua_repl()
     end)
     mark_prompt()
 
+    -- The lua_ls config comes from nvim-lspconfig, which loads on file reads.
     -- Completion is optional: a failed start must not lose the (already named)
     -- buffer, or the next :LuaRepl hits E95.
     local ok, err = pcall(function()
+        require("lazy").load({ plugins = { "nvim-lspconfig" } })
         if vim.lsp.config.lua_ls then
             vim.lsp.start(
                 vim.tbl_extend(
