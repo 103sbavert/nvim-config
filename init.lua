@@ -23,7 +23,13 @@ do
     -- plugins when no stdin is present)
     -- See `:help 'shellcmdflag'`
     -- See `:!man zsh`
-    vim.o.shellcmdflag = vim.fs.joinpath(vim.env.ZDOTDIR, "cmdline.zsh")
+    local cmdline_zsh = vim.env.ZDOTDIR
+        and vim.fs.joinpath(vim.env.ZDOTDIR, "cmdline.zsh")
+    if cmdline_zsh and vim.uv.fs_stat(cmdline_zsh) then
+        -- The flag is a zsh script, so 'shell' must be zsh whatever $SHELL is
+        vim.o.shell = "zsh"
+        vim.o.shellcmdflag = cmdline_zsh
+    end
 
     -- Set <space> as the leader key
     --
