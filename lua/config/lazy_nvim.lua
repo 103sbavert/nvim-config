@@ -4,7 +4,6 @@ local su_skip = {
     ["codediff.nvim"] = true,
     ["easy-dotnet.nvim"] = true,
     ["gitsigns.nvim"] = true,
-    ["hererocks"] = true,
     ["lazygit.nvim"] = true,
     ["leetcode.nvim"] = true,
     ["live-preview.nvim"] = true,
