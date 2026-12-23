@@ -1,3 +1,5 @@
+local src_dir = vim.env.CHEZMOI_SOURCE_DIR
+
 --- @type LazySpec
 return {
     "103sbavert/nvim-chezmoi",
@@ -21,10 +23,12 @@ return {
         return true
     end,
     main = "nvim-chezmoi",
-    event = "BufReadPre " .. vim.fs.joinpath(vim.env.CHEZMOI_SOURCE_DIR, "*"),
+    -- Without a known source dir, load only through keys/cmd (`BufReadPre *`
+    -- would load on every file)
+    event = src_dir and ("BufReadPre " .. vim.fs.joinpath(src_dir, "*")) or nil,
     opts = {
         debug = false,
-        source_path = vim.env.CHEZMOI_SOURCE_DIR,
+        source_path = src_dir,
         edit = {
             apply_on_save = "never",
         },
