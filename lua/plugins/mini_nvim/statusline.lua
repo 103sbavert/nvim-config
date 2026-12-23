@@ -2,6 +2,7 @@
 --  [mode] [git diff] [filename] ... [lsp diagnostics fileinfo] [search location]
 -- with section overrides:
 --  fileinfo:    badges for buffer states ([chezmoi], [root]) before the info
+--  lsp:         plug glyph, one dot per attached server
 --  location:    selection range in Visual and Select modes
 --  mode:        short mode labels, macro-recording indicator
 
@@ -117,6 +118,21 @@ statusline.section_fileinfo = function(args)
         parts[#parts + 1] = fileinfo
     end
     return table.concat(parts, " ")
+end
+
+-- [[ lsp: plug glyph, dots ]]
+
+--- `md-power_plug_outline`; nil keeps mini's text label without a Nerd Font
+local LSP_ICON = vim.g.have_nerd_font and "\u{F1425}" or nil
+
+local default_lsp = statusline.section_lsp
+
+--- @diagnostic disable-next-line: duplicate-set-field
+statusline.section_lsp = function(args)
+    -- mini marks each attached server with "+"
+    local opts = vim.tbl_extend("force", args or {}, { icon = LSP_ICON })
+    local lsp = default_lsp(opts)
+    return (lsp:gsub("%+", "\u{B7}"))
 end
 
 -- [[ location: selection range ]]
