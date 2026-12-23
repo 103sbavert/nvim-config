@@ -78,7 +78,7 @@ statusline.section_location = function()
         return string.format("%d-%d", s[2], e[2])
     end
 
-    return string.format("%d:%d-%d:%d", s[2], s[3], e[2], s[3])
+    return string.format("%d:%d-%d:%d", s[2], s[3], e[2], e[3])
 end
 
 -- Show a macro-recording indicator in the mode section. Nvim's own
