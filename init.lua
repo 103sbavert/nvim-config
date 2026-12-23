@@ -152,8 +152,13 @@ do
     --
     -- See `:help vim.env`
     if vim.fn.executable("nvr") == 1 then
-        local visual_cmd = "nvr --remote-tab-silent"
-        local editor_cmd = "nvr --remote-silent -cc 'vsplit'"
+        -- Callers ($EDITOR semantics: crontab -e, sudoedit, chezmoi edit) act
+        -- on the file once the editor returns, so wait until the buffer is
+        -- closed; bufhidden=wipe makes `:q`/`:wq` close it
+        local visual_cmd =
+            "nvr --remote-tab-wait-silent +'setlocal bufhidden=wipe'"
+        local editor_cmd =
+            "nvr --remote-wait-silent -cc 'vsplit' +'setlocal bufhidden=wipe'"
         local git_editor =
             "nvr --remote-tab-wait-silent +'setlocal bufhidden=wipe'"
 
