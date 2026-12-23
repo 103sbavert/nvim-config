@@ -128,7 +128,129 @@ return {
                 silent = true,
             },
 
-            -- `\` prefix groups
+            {
+                "<leader>wh",
+                window_action("<C-h>"),
+                desc = "Focus left",
+                mode = { "n", "x" },
+                silent = true,
+                expr = true,
+                remap = true,
+            },
+            {
+                "<leader>wj",
+                window_action("<C-j>"),
+                desc = "Focus down",
+                mode = { "n", "x" },
+                silent = true,
+                expr = true,
+                remap = true,
+            },
+            {
+                "<leader>wk",
+                window_action("<C-k>"),
+                desc = "Focus up",
+                mode = { "n", "x" },
+                silent = true,
+                expr = true,
+                remap = true,
+            },
+            {
+                "<leader>wl",
+                window_action("<C-l>"),
+                desc = "Focus right",
+                mode = { "n", "x" },
+                silent = true,
+                expr = true,
+                remap = true,
+            },
+
+            {
+                "<leader>wH",
+                window_action(
+                    function() require("smart-splits").resize_left() end
+                ),
+                desc = "Resize left",
+                mode = { "n", "x" },
+                silent = true,
+            },
+            {
+                "<leader>wJ",
+                window_action(
+                    function() require("smart-splits").resize_down() end
+                ),
+                desc = "Resize down",
+                mode = { "n", "x" },
+                silent = true,
+            },
+            {
+                "<leader>wK",
+                window_action(
+                    function() require("smart-splits").resize_up() end
+                ),
+                desc = "Resize up",
+                mode = { "n", "x" },
+                silent = true,
+            },
+            {
+                "<leader>wL",
+                window_action(
+                    function() require("smart-splits").resize_right() end
+                ),
+                desc = "Resize right",
+                mode = { "n", "x" },
+                silent = true,
+            },
+
+            {
+                "<leader>wq",
+                window_action("<M-q>"),
+                desc = "Close window",
+                mode = { "n", "x" },
+                silent = true,
+                expr = true,
+                remap = true,
+            },
+
+            { "<leader>wm", group = "[m]ove/swap pane", mode = { "n", "v" } },
+            {
+                "<leader>wmh",
+                window_action("<M-S-h>"),
+                desc = "Swap left",
+                mode = { "n", "x" },
+                silent = true,
+                expr = true,
+                remap = true,
+            },
+            {
+                "<leader>wmj",
+                window_action("<M-S-j>"),
+                desc = "Swap down",
+                mode = { "n", "x" },
+                silent = true,
+                expr = true,
+                remap = true,
+            },
+            {
+                "<leader>wmk",
+                window_action("<M-S-k>"),
+                desc = "Swap up",
+                mode = { "n", "x" },
+                silent = true,
+                expr = true,
+                remap = true,
+            },
+            {
+                "<leader>wml",
+                window_action("<M-S-l>"),
+                desc = "Swap right",
+                mode = { "n", "x" },
+                silent = true,
+                expr = true,
+                remap = true,
+            },
+
+            -- `<Tab>` prefix groups
             { "<Tab>g", group = "[g]it", mode = "n" },
         },
     },
