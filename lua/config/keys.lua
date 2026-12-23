@@ -101,6 +101,25 @@ map({ "n", "i", "v", "t" }, "<M-x>", function()
     end
 end, { silent = true, desc = "E[x]it tab" })
 
+--- @param win integer
+--- @return boolean
+local function is_float(win) return vim.api.nvim_win_get_config(win).relative ~= "" end
+
+map({ "n", "i", "v", "t" }, "<M-q>", function()
+    -- Floating windows (notifications, popups) are not splits: closing the last
+    -- split fails with E444 even while floats are open
+    local splits = vim.tbl_filter(
+        function(win) return not is_float(win) end,
+        vim.api.nvim_tabpage_list_wins(0)
+    )
+
+    if is_float(0) or #splits > 1 then
+        vim.cmd.close()
+    else
+        vim.notify("Refusing to close only window", vim.log.levels.WARN)
+    end
+end, { silent = true, desc = "[q]uit window" })
+
 -- [[ Merged LazyVim Enhancements ]]
 
 -- Better indenting (preserves visual selection)
