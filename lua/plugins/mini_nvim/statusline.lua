@@ -325,7 +325,7 @@ local function selection_corners()
     return p1, p2
 end
 
-statusline.section_location = function()
+statusline.section_location = function(_)
     local vtype = VISUAL_TYPE[vim.fn.mode()]
     if not vtype then
         return DEFAULT_LOC
@@ -428,10 +428,13 @@ local function set_highlights()
         name = "MiniStatuslineFilename",
         link = false,
     })
-    if filename.fg then
-        filename.fg = scale_color(filename.fg, FILENAME_BRIGHTNESS)
-    end
-    vim.api.nvim_set_hl(0, "StatuslineFilename", filename)
+    local brighter = filename.fg
+        and scale_color(filename.fg, FILENAME_BRIGHTNESS)
+    vim.api.nvim_set_hl(
+        0,
+        "StatuslineFilename",
+        vim.tbl_extend("force", filename, { fg = brighter })
+    )
 end
 
 set_highlights()
