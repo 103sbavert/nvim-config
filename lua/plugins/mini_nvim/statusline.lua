@@ -150,14 +150,22 @@ end
 
 local default_mode = statusline.section_mode
 
+--- Width of the longest MODE_LABELS entry; labels are left-padded to it
+local MODE_WIDTH = 0
+for _, label in pairs(MODE_LABELS) do
+    MODE_WIDTH = math.max(MODE_WIDTH, vim.fn.strdisplaywidth(label))
+end
+
 statusline.section_mode = function(args)
     local register = vim.fn.reg_recording()
     if register ~= "" then
-        return "REC @" .. register, "MiniStatuslineModeReplace"
+        return ("%-" .. MODE_WIDTH .. "s"):format("REC @" .. register),
+            "MiniStatuslineModeReplace"
     end
 
     local label, hl = default_mode(args)
-    return MODE_LABELS[vim.fn.mode()] or label, hl
+    label = MODE_LABELS[vim.fn.mode()] or label:sub(1, MODE_WIDTH)
+    return ("%-" .. MODE_WIDTH .. "s"):format(label), hl
 end
 
 -- [[ git: logo-colored glyph ]]
