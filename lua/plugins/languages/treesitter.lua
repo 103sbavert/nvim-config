@@ -6,6 +6,8 @@ return {
         "williamboman/mason.nvim",
     },
     init = function() MasonInstall({ "tree-sitter-cli" }) end,
+    -- VeryLazy covers buffers that get a filetype without a file read
+    event = { "BufReadPre", "BufNewFile", "VeryLazy" },
     config = function()
         --- @module "nvim-treesitter"
         local treesitter = require("nvim-treesitter")
@@ -59,6 +61,10 @@ return {
         local installed_parsers = treesitter.get_installed("parsers")
 
         vim.api.nvim_create_autocmd("FileType", {
+            group = vim.api.nvim_create_augroup(
+                "TreesitterAttach",
+                { clear = true }
+            ),
             callback = function(args)
                 local buf, filetype = args.buf, args.match
 
@@ -70,11 +76,10 @@ return {
                 if vim.tbl_contains(installed_parsers, language) then
                     treesitter_try_attach(buf, language)
                 elseif vim.tbl_contains(available_parsers, language) then
-                    treesitter
-                        .install(language)
-                        :await(
-                            function() treesitter_try_attach(buf, language) end
-                        )
+                    treesitter.install(language):await(function()
+                        table.insert(installed_parsers, language)
+                        treesitter_try_attach(buf, language)
+                    end)
                 else
                     treesitter_try_attach(buf, language)
                 end
