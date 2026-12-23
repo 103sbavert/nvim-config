@@ -66,13 +66,30 @@ statusline.section_location = function()
         return DEFAULT_LOC
     end
 
-    -- getpos('v') + getpos('.') gets the selection coordinates, normalized
-    -- by getregionpos
-    local region = vim.fn.getregionpos(
-        vim.fn.getpos("v"),
-        vim.fn.getpos("."),
-        { type = vmode }
-    )
+    -- getpos('v') + getpos('.') are the selection corners
+    local p1, p2 = vim.fn.getpos("v"), vim.fn.getpos(".")
+    if p1[2] > p2[2] or (p1[2] == p2[2] and p1[3] > p2[3]) then
+        p1, p2 = p2, p1
+    end
+
+    -- Corners suffice outside block mode; getregionpos() returns one entry per
+    -- selected line, too slow to call on every redraw of a large selection
+    if vmode == "V" then
+        if p1[2] == p2[2] then
+            return string.format("%2d", p1[2])
+        end
+        return string.format("%d-%d", p1[2], p2[2])
+    end
+
+    if vmode == "v" then
+        -- last byte of the (possibly multibyte) character under the end corner
+        local e = vim.fn.getregionpos(p2, p2, { type = "v" })[1][2]
+        return string.format("%d:%d-%d:%d", p1[2], p1[3], e[2], e[3])
+    end
+
+    -- Block columns are virtual and differ per line: normalize via
+    -- getregionpos
+    local region = vim.fn.getregionpos(p1, p2, { type = vmode })
 
     if not (region and #region > 0) then
         return DEFAULT_LOC
@@ -80,13 +97,6 @@ statusline.section_location = function()
 
     local s = region[1][1]
     local e = region[#region][2]
-
-    if vmode == "V" then
-        if s[2] == e[2] then
-            return string.format("%2d", s[2])
-        end
-        return string.format("%d-%d", s[2], e[2])
-    end
 
     return string.format("%d:%d-%d:%d", s[2], s[3], e[2], e[3])
 end
