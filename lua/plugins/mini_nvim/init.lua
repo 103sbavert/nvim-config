@@ -4,7 +4,6 @@ return {
     dependencies = {
         {
             "nvim-treesitter/nvim-treesitter-textobjects",
-            branch = "main",
         },
     },
     config = function()
