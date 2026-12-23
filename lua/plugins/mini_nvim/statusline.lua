@@ -32,7 +32,7 @@ local function active_content()
         { hl = mode_hl, strings = { mode } },
         { hl = "MiniStatuslineDevinfo", strings = { git, diff } },
         "%<", -- truncate from here
-        { hl = "MiniStatuslineFilename", strings = { filename } },
+        { hl = "StatuslineFilename", strings = { filename } },
         "%=", -- right-align from here
         {
             hl = "MiniStatuslineFileinfo",
@@ -277,8 +277,25 @@ end
 
 -- [[ highlights ]]
 
---- Badges use the bamboo palette when available; the other items sit on the
---- background of their statusline group.
+--- File name foreground relative to mini's filename group
+local FILENAME_BRIGHTNESS = 1.6
+
+--- @param color integer `0xRRGGBB`
+--- @param factor number Multiplier for each channel, clamped to 255
+--- @return integer
+local function scale_color(color, factor)
+    local scaled = 0
+    for shift = 16, 0, -8 do
+        local channel = math.floor(color / 2 ^ shift) % 256
+        scaled = scaled * 256
+            + math.min(255, math.floor(channel * factor + 0.5))
+    end
+    return scaled
+end
+
+--- Badges use the bamboo palette when available; the file name brightens
+--- mini's filename group; the other items sit on the background of their
+--- statusline group.
 local function set_highlights()
     local ok, palette = pcall(require, "bamboo.palette")
     local colors = ok and palette.vulgaris
@@ -304,6 +321,15 @@ local function set_highlights()
 
     set_count_hls(DIFF_COUNTS, "MiniStatuslineDevinfo")
     set_count_hls(DIAGNOSTIC_COUNTS, "MiniStatuslineFileinfo")
+
+    local filename = vim.api.nvim_get_hl(0, {
+        name = "MiniStatuslineFilename",
+        link = false,
+    })
+    if filename.fg then
+        filename.fg = scale_color(filename.fg, FILENAME_BRIGHTNESS)
+    end
+    vim.api.nvim_set_hl(0, "StatuslineFilename", filename)
 end
 
 set_highlights()
