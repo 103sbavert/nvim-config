@@ -254,14 +254,26 @@ local function create_lua_repl()
     end)
     mark_prompt()
 
-    vim.lsp.start(
-        vim.tbl_extend(
-            "force",
-            vim.lsp.config.lua_ls,
-            { root_dir = vim.fn.stdpath("config") }
-        ),
-        { bufnr = buf }
-    )
+    -- Completion is optional: a failed start must not lose the (already named)
+    -- buffer, or the next :LuaRepl hits E95.
+    local ok, err = pcall(function()
+        if vim.lsp.config.lua_ls then
+            vim.lsp.start(
+                vim.tbl_extend(
+                    "force",
+                    vim.lsp.config.lua_ls,
+                    { root_dir = vim.fn.stdpath("config") }
+                ),
+                { bufnr = buf }
+            )
+        end
+    end)
+    if not ok then
+        vim.notify(
+            "LuaRepl: lua_ls not started: " .. tostring(err),
+            vim.log.levels.WARN
+        )
+    end
 
     return buf
 end
