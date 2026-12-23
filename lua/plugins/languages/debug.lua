@@ -6,7 +6,7 @@ return {
         "mfussenegger/nvim-dap",
         dependencies = {
             "williamboman/mason.nvim",
-            "theHamsta/nvim-dap-virtual-text",
+            { "theHamsta/nvim-dap-virtual-text", config = true },
         },
         init = function() MasonInstall(mason_daps) end,
         keys = {
