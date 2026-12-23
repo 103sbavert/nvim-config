@@ -2,6 +2,7 @@
 --  [mode] [git diff] [filename] ... [lsp diagnostics fileinfo] [search location]
 -- with section overrides:
 --  fileinfo:    badges for buffer states ([chezmoi], [root]) before the info
+--  git:         branch glyph in the Git logo color
 --  diff:        diff glyphs with counts in git sign colors, hidden when clean
 --  lsp:         plug glyph, one dot per attached server
 --  location:    selection range in Visual and Select modes
@@ -93,6 +94,28 @@ statusline.section_fileinfo = function(args)
         parts[#parts + 1] = fileinfo
     end
     return table.concat(parts, " ")
+end
+
+-- [[ git: logo-colored glyph ]]
+
+-- Softer, more orange variant of the Git logo color (#F05032)
+local GIT_LOGO_COLOR = "#E79055"
+
+local default_git = statusline.section_git
+
+--- @diagnostic disable-next-line: duplicate-set-field
+statusline.section_git = function(args)
+    -- mini decides visibility and builds "<icon> <branch>"
+    local plain = default_git(args)
+    if plain == "" or not vim.g.have_nerd_font then
+        return plain
+    end
+
+    local icon, branch = plain:match("^(%S+) (.*)$")
+    return ("%%#StatuslineGitIcon#%s%%#MiniStatuslineDevinfo# %s"):format(
+        icon,
+        branch
+    )
 end
 
 -- [[ colored counts ]]
@@ -223,6 +246,13 @@ local function set_highlights()
             vim.api.nvim_set_hl(0, badge.hl, { link = badge.fallback })
         end
     end
+
+    local bg = vim.api.nvim_get_hl(0, {
+        name = "MiniStatuslineDevinfo",
+        link = false,
+    }).bg
+    local git_icon = { fg = GIT_LOGO_COLOR, bg = bg }
+    vim.api.nvim_set_hl(0, "StatuslineGitIcon", git_icon)
 
     set_count_hls(DIFF_COUNTS, "MiniStatuslineDevinfo")
 end
