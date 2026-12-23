@@ -16,7 +16,9 @@ local cached_src_dir = nil
 --- Lua patterns matched against relative source paths. Matching files are skipped.
 --- @type string[]
 M.ignore_patterns = {
-    "run_",
+    -- scripts: `run_` starts the file name
+    "^run_",
+    "/run_",
     "%.chezmoi",
     "%.gitignore",
     "%.git/",
