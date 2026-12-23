@@ -220,8 +220,11 @@ end
 --- @param hunk table
 local function select_hunk_lines(hunk)
     local start, vend = hunk.added.start, hunk.vend
-    if vim.fn.mode():find("v") then
-        vim.cmd(("normal! %dGoV%dG"):format(start, vend))
+    local mode = vim.fn.mode()
+    if mode == "v" or mode == "V" or mode == require("config.utils").CTRL_V then
+        -- `V` toggles visual off when already linewise
+        local to_linewise = mode == "V" and "" or "V"
+        vim.cmd(("normal! %dGo%s%dG"):format(start, to_linewise, vend))
     else
         vim.cmd(("normal! %dGV%dG"):format(start, vend))
     end
