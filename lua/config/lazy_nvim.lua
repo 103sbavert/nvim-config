@@ -31,14 +31,16 @@ local function default_cond(self)
 end
 
 local small_plugins = {
-    { "windwp/nvim-autopairs", config = true },
+    { "windwp/nvim-autopairs", event = "InsertEnter", config = true },
     {
         "lukas-reineke/indent-blankline.nvim",
         main = "ibl",
+        event = { "BufReadPost", "BufNewFile" },
         config = true,
     },
     {
         "NMAC427/guess-indent.nvim",
+        event = { "BufReadPre", "BufNewFile" },
         opts = {
             auto_cmd = true,
             --- @type vim.bo
@@ -57,6 +59,7 @@ local small_plugins = {
     },
     {
         "sphamba/smear-cursor.nvim",
+        event = "VeryLazy",
         --- @module 'smear_cursor.config'
         --- @type SmearCursor.Config
         opts = {
@@ -94,6 +97,8 @@ local small_plugins = {
     {
         "folke/todo-comments.nvim",
         dependencies = { "nvim-lua/plenary.nvim" },
+        event = { "BufReadPost", "BufNewFile" },
+        cmd = { "TodoQuickFix", "TodoLocList" },
         config = true,
     },
     {

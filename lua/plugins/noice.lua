@@ -1,6 +1,7 @@
 --- @type LazySpec
 return {
     "folke/noice.nvim",
+    event = "VeryLazy",
     --- @module "noice.config"
     --- @type NoiceConfig
     opts = {
