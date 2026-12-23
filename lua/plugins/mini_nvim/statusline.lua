@@ -1,7 +1,8 @@
 -- mini.statusline, laid out as:
 --  [mode] [git diff] [filename] ... [lsp diagnostics fileinfo] [search location]
 -- with section overrides:
---  fileinfo:    badges for buffer states ([chezmoi], [root]) before the info
+--  fileinfo:    badges for buffer states ([chezmoi], [root]) before the info,
+--               size in B/K/M/G
 --  git:         branch glyph in the Git logo color
 --  diff:        diff glyphs with counts in git sign colors, hidden when clean
 --  lsp:         plug glyph, one dot per attached server
@@ -85,12 +86,29 @@ local function active_badges(buf)
     return parts
 end
 
+--- Size units, largest first; bytes below 1K
+local SIZE_UNITS = { { 2 ^ 30, "G" }, { 2 ^ 20, "M" }, { 2 ^ 10, "K" } }
+
+--- @return string Size of the current buffer's contents, e.g. `1.23K`
+local function buffer_size()
+    local size = math.max(vim.fn.line2byte(vim.fn.line("$") + 1) - 1, 0)
+    for _, unit in ipairs(SIZE_UNITS) do
+        if size >= unit[1] then
+            return ("%.2f%s"):format(size / unit[1], unit[2])
+        end
+    end
+    return size .. "B"
+end
+
 local default_fileinfo = statusline.section_fileinfo
 
 --- @diagnostic disable-next-line: duplicate-set-field
 statusline.section_fileinfo = function(args)
     local parts = active_badges((args and args.buf) or 0)
-    local fileinfo = default_fileinfo(args)
+    -- mini ends untruncated file info with its size (`123B`, `1.23KiB`,
+    -- `1.23MiB`)
+    local fileinfo =
+        default_fileinfo(args):gsub("[%d.]+[KM]?i?B$", buffer_size, 1)
     if fileinfo ~= "" then
         parts[#parts + 1] = fileinfo
     end
