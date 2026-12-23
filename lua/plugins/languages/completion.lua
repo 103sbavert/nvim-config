@@ -6,7 +6,7 @@ return {
         "saghen/blink.lib",
     },
     build = function()
-        if not vim.fn.executable("cargo") then
+        if vim.fn.executable("cargo") == 0 then
             vim.notify(
                 "Cargo is needed to build blink.cmp. Check if you have installed the Rust language toolchain or Cargo build tool",
                 vim.log.levels.ERROR,
