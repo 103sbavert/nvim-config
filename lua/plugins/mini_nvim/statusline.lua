@@ -319,7 +319,7 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 -- Visual, block, Select: START:STARTCOL-END:ENDCOL
 -- Line-visual/select:    START-END
 
-local DEFAULT_LOC = "%2l:%-2v"
+local DEFAULT_LOC = "%3l:%-2v"
 
 --- Visual type of each Visual and Select mode (getregionpos() only accepts
 --- Visual types).
