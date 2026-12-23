@@ -67,8 +67,6 @@ return {
                 ["<C-space>"] = { "show", "hide" },
                 ["<C-n>"] = { "select_next" },
                 ["<C-p>"] = { "select_prev" },
-                ["<C-j>"] = { "select_next" },
-                ["<C-k>"] = { "select_prev" },
                 ["<C-y>"] = { "select_and_accept", "fallback" },
                 ["<C-e>"] = { "cancel", "fallback" },
             },
@@ -89,8 +87,9 @@ return {
             ["<C-space>"] = { "show", "hide" },
             ["<C-n>"] = { "select_next" },
             ["<C-p>"] = { "select_prev" },
-            ["<C-j>"] = { "select_next" },
-            ["<C-k>"] = { "select_prev" },
+            -- Leave <C-h/j/k/l> to smart-splits; the default preset maps <C-k>
+            -- to signature help (<C-s> here)
+            ["<C-k>"] = false,
             ["<C-y>"] = { "select_and_accept", "fallback" },
             ["<C-e>"] = { "cancel", "fallback" },
         },
