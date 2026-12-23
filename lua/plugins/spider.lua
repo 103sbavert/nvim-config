@@ -1,12 +1,21 @@
--- Robust pattern set supporting all standard camelCase/PascalCase variations
+-- Identifiers with at least two subwords; single-hump words (`String`, `HTTP`)
+-- move the same with builtin motions
 local CAMEL_PATTERNS = {
     "^%l?_*%l+%w*%u%w*", -- camelCase with acronyms and prefix (s_camelCase, _camelCase, __camelCase, localHTTPClient)
-    "^%u+%w*%l%w*", -- PascalCase with acronyms (PascalCase, HTTPClient)
+    "^_*%u%l+%u", -- PascalCase (PascalCase, XmlHttp)
+    "^_*%u%u+%l", -- PascalCase with leading acronym (HTTPClient, IOError)
 }
 
 local MODES = { "n", "o", "x" }
-local DEFAULT_QUERY_STR =
-    "[(identifier) (property_name) (variable_name) (type_identifier) (name)] @id"
+
+-- Identifier node types across grammars; each grammar knows only some of them
+local DEFAULT_NODE_TYPES = {
+    "identifier",
+    "property_name",
+    "variable_name",
+    "type_identifier",
+    "name",
+}
 
 local QUERY_CACHE = {}
 
@@ -24,14 +33,20 @@ local function get_treesitter_query(lang)
     -- Load language-specific spider query from @after/queries/[lang]/spider.scm
     ok, query = pcall(vim.treesitter.query.get, lang, "spider")
 
-    -- Fallback to default query string
+    -- Fallback to the default node types this grammar has; an unknown node type
+    -- fails the whole query
     if not ok or not query then
-        ok, query = pcall(vim.treesitter.query.parse, lang, DEFAULT_QUERY_STR)
-    end
+        local symbols = vim.treesitter.language.inspect(lang).symbols
+        local nodes = vim.iter(DEFAULT_NODE_TYPES)
+            :filter(function(type) return symbols[type] end)
+            :map(function(type) return "(" .. type .. ")" end)
+            :totable()
 
-    -- Fallback to raw system queries
-    if not ok or not query then
-        ok, query = pcall(vim.treesitter.query.get, lang, "highlights")
+        ok = #nodes > 0
+        if ok then
+            local query_str = "[" .. table.concat(nodes, " ") .. "] @id"
+            ok, query = pcall(vim.treesitter.query.parse, lang, query_str)
+        end
     end
 
     QUERY_CACHE[lang] = (ok and query) or false
@@ -83,28 +98,17 @@ local function matches_camel_case_pattern(text)
     return false
 end
 
---- Scans the top lines of a buffer using Tree-sitter to detect camelCase identifiers.
+--- Scans the top lines of a parsed buffer for camelCase identifiers.
 ---@param bufnr integer Target buffer handle.
+---@param lang string Language of the buffer's root tree.
+---@param root TSNode Root node of the buffer's root tree.
 ---@return boolean has_camel True if any captured node contains a camelCase pattern.
-local function buffer_contains_camel_case(bufnr)
-    local ok, parser = pcall(vim.treesitter.get_parser, bufnr)
-    if not ok or not parser then
-        return false
-    end
-
-    -- Sync tree state
-    local trees = parser:parse(true)
-    if not trees or #trees == 0 then
-        return false
-    end
-
-    local lang = parser:lang()
+local function tree_contains_camel_case(bufnr, lang, root)
     local query = get_treesitter_query(lang)
     if not query then
         return false
     end
 
-    local root = trees[1]:root()
     local line_count = vim.api.nvim_buf_line_count(bufnr)
     local max_lines = math.min(line_count, 1000)
 
@@ -124,6 +128,33 @@ local function buffer_contains_camel_case(bufnr)
     end
 
     return false
+end
+
+--- Parses the root tree of a file buffer asynchronously (injections are not
+--- needed) and reports whether it contains camelCase identifiers.
+---@param bufnr integer Target buffer handle.
+---@param callback fun(has_camel: boolean)
+local function detect_camel_case(bufnr, callback)
+    if vim.bo[bufnr].buftype ~= "" then
+        return
+    end
+
+    local ok, parser = pcall(vim.treesitter.get_parser, bufnr)
+    if not ok or not parser then
+        return callback(false)
+    end
+
+    parser:parse(nil, function(err, trees)
+        if err or not trees or #trees == 0 then
+            return callback(false)
+        end
+        if not vim.api.nvim_buf_is_valid(bufnr) then
+            return
+        end
+        callback(
+            tree_contains_camel_case(bufnr, parser:lang(), trees[1]:root())
+        )
+    end)
 end
 
 -- Lazy Plugin Spec
@@ -148,12 +179,13 @@ return {
                 return
             end
 
-            local has_camel = buffer_contains_camel_case(bufnr)
-            if has_camel and not vim.b[bufnr].camel_mode_active then
-                enable_camel_mode(bufnr)
-            elseif not has_camel and vim.b[bufnr].camel_mode_active then
-                disable_camel_mode(bufnr)
-            end
+            detect_camel_case(bufnr, function(has_camel)
+                if has_camel and not vim.b[bufnr].camel_mode_active then
+                    enable_camel_mode(bufnr)
+                elseif not has_camel and vim.b[bufnr].camel_mode_active then
+                    disable_camel_mode(bufnr)
+                end
+            end)
         end)
 
         -- Runs detection only if camel_mode_active is currently false
@@ -166,9 +198,11 @@ return {
                 return
             end
 
-            if buffer_contains_camel_case(bufnr) then
-                enable_camel_mode(bufnr)
-            end
+            detect_camel_case(bufnr, function(has_camel)
+                if has_camel then
+                    enable_camel_mode(bufnr)
+                end
+            end)
         end)
 
         local augroup =
