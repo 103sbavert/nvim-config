@@ -163,7 +163,7 @@ M.files_layout = {
 --- @type snacks.picker.Config
 M.lines_config = {
     layout = "ivy_split",
-    jump = { close = false },
+    jump = { close = true },
     focus = "input",
     win = {
         input = { minimal = true },
