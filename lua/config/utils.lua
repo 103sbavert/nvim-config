@@ -249,8 +249,14 @@ function M.find_files_by_name(root_dir, target_name, max_depth, ignored_dirs)
             return
         end
 
-        for name, type in vim.fs.dir(dir) do
-            if type == "directory" then
+        for name, type, err in vim.fs.dir(dir, { err = true }) do
+            if err then
+                vim.notify(
+                    ("Cannot read directory %s: %s"):format(dir, err),
+                    vim.log.levels.WARN
+                )
+                return
+            elseif type == "directory" then
                 if not ignored_dirs[name] then
                     scan(vim.fs.joinpath(dir, name), depth - 1)
                 end
