@@ -37,8 +37,8 @@ return {
 
             for name, server_conf in pairs(ls_config) do
                 vim.lsp.config(name, server_conf)
-                vim.lsp.enable(name)
             end
+            vim.lsp.enable(vim.tbl_keys(ls_config))
         end,
     },
     {
