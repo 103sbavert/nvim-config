@@ -95,6 +95,7 @@ return {
         }
 
         null_ls.setup({
+            update_in_insert = true,
             sources = sources,
         })
     end,
