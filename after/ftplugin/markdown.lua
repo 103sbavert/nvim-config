@@ -15,7 +15,7 @@ end
 vim.b.minisurround_config = {
     custom_surroundings = {
         s = surround_pair("**", "**"), -- strong
-        e = surround_pair("*", "*"), -- emphasis
+        e = surround_pair("_", "_"), -- emphasis
         t = surround_pair("~", "~"), -- strikethrough
         l = surround_pair("<", ">"), -- auto-link
         i = surround_pair("`", "`"), -- inline code
