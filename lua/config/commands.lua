@@ -215,7 +215,7 @@ local repl_buf
 --- @param src string
 --- @return string
 local function repl_source(src)
-    if loadstring("return " .. src) then
+    if load("return " .. src) then
         return ("do local function show(...) for i = 1, select('#', ...) do print(vim.inspect((select(i, ...)))) end end show((function() return %s end)()) end"):format(
             src
         )
