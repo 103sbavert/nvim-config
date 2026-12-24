@@ -174,8 +174,7 @@ M.lines_config = {
 --- @type snacks.picker.Config
 M.qf_config = {
     layout = "ivy_split",
-    jump = { close = false },
-    auto_close = false,
+    jump = { close = true },
     focus = "list",
     win = {
         input = { minimal = true },
