@@ -220,9 +220,9 @@ local function checktime()
     vim.cmd("checktime")
 end
 
--- Refresh on focus shifts and terminal exits
+-- Refresh on terminal exits; focus changes are covered by 'autoread' file watchers
 vim.api.nvim_create_autocmd(
-    { "FocusGained", "FocusLost", "TermClose", "TermLeave" },
+    { "TermClose", "TermLeave" },
     {
         group = checktime_group,
         callback = checktime,
