@@ -51,7 +51,7 @@ local function disable_preview_mode()
     if preview_buf and vim.api.nvim_buf_is_valid(preview_buf) then
         vim.api.nvim_clear_autocmds({
             group = template_grp,
-            buffer = preview_buf,
+            buf = preview_buf,
         })
     end
 
@@ -193,7 +193,7 @@ local function enable_cursor_sync(source_buf)
 
     vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
         group = render_grp,
-        buffer = source_buf,
+        buf = source_buf,
         callback = function()
             if
                 syncing
@@ -221,7 +221,7 @@ local function enable_cursor_sync(source_buf)
 
     vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
         group = render_grp,
-        buffer = preview_buf,
+        buf = preview_buf,
         callback = function()
             if
                 syncing
@@ -263,7 +263,7 @@ local function enable_preview_mode(buf_file, pattern)
         -- Auto-disable when user closes the preview buffer by any means
         vim.api.nvim_create_autocmd("BufWipeout", {
             group = template_grp,
-            buffer = preview_buf,
+            buf = preview_buf,
             once = true,
             callback = disable_preview_mode,
         })

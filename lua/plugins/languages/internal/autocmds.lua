@@ -45,7 +45,7 @@ local function sync_buffer(bufnr)
     if formatting.can_format(bufnr) then
         vim.api.nvim_create_autocmd("BufWritePre", {
             group = vim.api.nvim_create_augroup(format_group, { clear = true }),
-            buffer = bufnr,
+            buf = bufnr,
             callback = function(args) formatting.FormatBuffer(args.buf, false) end,
         })
     else
@@ -124,13 +124,13 @@ local function on_client_attach(client, bufnr)
         )
 
         vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
-            buffer = bufnr,
+            buf = bufnr,
             group = highlight_augroup,
             callback = function() highlight_cursor_symbol(client, bufnr) end,
         })
 
         vim.api.nvim_create_autocmd({ "CursorMoved", "CursorMovedI" }, {
-            buffer = bufnr,
+            buf = bufnr,
             group = highlight_augroup,
             callback = function() vim.lsp.buf.clear_references() end,
         })
@@ -140,7 +140,7 @@ local function on_client_attach(client, bufnr)
                 "kickstart-lsp-detach-" .. bufnr .. "-" .. client.id,
                 { clear = true }
             ),
-            buffer = bufnr,
+            buf = bufnr,
             callback = function(event)
                 if
                     event.data

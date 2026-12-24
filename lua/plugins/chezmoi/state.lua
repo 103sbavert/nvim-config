@@ -46,7 +46,7 @@ function M.track_buf(buf, file)
     tracked[buf] = true
 
     vim.api.nvim_create_autocmd({ "BufDelete", "BufFilePre" }, {
-        buffer = buf,
+        buf = buf,
         once = true,
         group = group,
         callback = function()

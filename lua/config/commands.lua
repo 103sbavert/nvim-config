@@ -196,7 +196,7 @@ vim.api.nvim_create_user_command("X", function(opts)
     end
 
     vim.api.nvim_create_autocmd("BufWipeout", {
-        buffer = buf,
+        buf = buf,
         once = true,
         callback = function() vim.fn.jobstop(job) end,
     })

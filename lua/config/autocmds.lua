@@ -84,7 +84,7 @@ vim.api.nvim_create_autocmd("TermOpen", {
 
         vim.api.nvim_create_autocmd({ "BufEnter", "WinEnter" }, {
             group = enter_group,
-            buffer = args.buf,
+            buf = args.buf,
             callback = function() term_startinsert(args.buf) end,
         })
     end,
@@ -235,7 +235,7 @@ vim.api.nvim_create_autocmd("FileType", {
     pattern = { "gitcommit", "gitrebase" },
     callback = function(event)
         vim.api.nvim_create_autocmd("BufUnload", {
-            buffer = event.buf,
+            buf = event.buf,
             once = true,
             callback = checktime,
         })

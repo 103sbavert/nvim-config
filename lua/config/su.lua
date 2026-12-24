@@ -131,10 +131,10 @@ local function config_su_mode(buf)
 
     vim.b[buf].su_active = true
 
-    vim.api.nvim_clear_autocmds({ group = group, buffer = buf }) -- clear old BufWriteCmds (in case `BufReadPost` is invoked a second time)
+    vim.api.nvim_clear_autocmds({ group = group, buf = buf }) -- clear old BufWriteCmds (in case `BufReadPost` is invoked a second time)
     vim.api.nvim_create_autocmd("BufWriteCmd", {
         group = group,
-        buffer = buf,
+        buf = buf,
         callback = write_cmd,
     })
 

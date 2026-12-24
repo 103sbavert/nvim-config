@@ -21,7 +21,7 @@ vim.api.nvim_create_autocmd("FileType", {
     callback = function(event)
         vim.api.nvim_create_autocmd("BufUnload", {
             group = refresh_files_grp,
-            buffer = event.buf,
+            buf = event.buf,
             once = true,
             callback = function() vim.schedule(refresh_explorer) end,
         })
