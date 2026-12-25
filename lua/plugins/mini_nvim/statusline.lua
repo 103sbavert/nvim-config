@@ -43,13 +43,8 @@ local MODE_LABELS = {
 -- Softer, more orange variant of the Git logo color (#F05032)
 local GIT_LOGO_COLOR = "#E79055"
 
---- `oct-diff_added`, `oct-diff_modified`, `oct-diff_removed` glyphs with a
---- Nerd Font, else `+`, `~`, `-`
-local DIFF_SIGNS = {
-    added = NERD_FONT and "\u{F457} " or "+",
-    changed = NERD_FONT and "\u{F459} " or "~",
-    removed = NERD_FONT and "\u{F458} " or "-",
-}
+--- append ' ' (space) for padding
+local DIFF_SIGNS = vim.tbl_map(pad_glyph, UT.diff_glyphs[NERD_FONT])
 
 --- File name foreground relative to mini's filename group
 local FILENAME_BRIGHTNESS = 1.6

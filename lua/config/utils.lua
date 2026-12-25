@@ -9,6 +9,22 @@ M.default_ignored_dirs = {
     ["node_modules"] = true,
 }
 
+--- @type table<boolean, table<string,string>>
+M.diff_glyphs = {
+    [true] = {
+        -- Change type
+        added = "",
+        removed = "",
+        changed = "",
+    },
+    [false] = {
+        -- Change type
+        added = "+",
+        removed = "-",
+        changed = "~",
+    },
+}
+
 --- @type table<boolean, table<vim.diagnostic.Severity, string>>
 M.lsp_diagnostic_glyphs = {
     [true] = {
