@@ -186,58 +186,45 @@ vim.api.nvim_create_autocmd("FileType", {
 -- Closes listed buffers immediately, no questions asked. Helpful for git
 -- commit buffers where this is the intended behavior
 local close_with_q_group_file =
-    vim.api.nvim_create_augroup("close_with_q_always", { clear = true })
+    vim.api.nvim_create_augroup("close_with_cr", { clear = true })
 
 vim.api.nvim_create_autocmd("FileType", {
     group = close_with_q_group_file,
     pattern = { "gitcommit", "gitrebase" },
     callback = function(event)
-        vim.schedule(function()
-            vim.keymap.set("n", "q", function()
-                vim.cmd("quit")
-                pcall(vim.api.nvim_buf_delete, event.buf, { force = true })
-            end, {
-                buffer = event.buf,
-                silent = true,
-                desc = "Quit",
-            })
-        end)
+        local buf = event.buf
+
+        vim.keymap.set("n", "<CR>", function()
+            if not vim.api.nvim_buf_is_valid(buf) then
+                return
+            end
+
+            vim.cmd.write()
+
+            if vim.api.nvim_buf_is_valid(buf) then
+                pcall(vim.api.nvim_buf_delete, buf, { force = false })
+            end
+        end, {
+            buffer = buf,
+            silent = true,
+            desc = "Save, switch to alternate buffer, and delete",
+        })
+
+        -- refresh other files when gitrebase or gitcommit buffers close
+        vim.api.nvim_create_autocmd({ "BufUnload", "BufDelete", "BufHidden" }, {
+            buf = buf,
+            once = true,
+            callback = function() vim.cmd.checktime() end,
+        })
     end,
 })
 
 -- Sync disk modifications
-local checktime_group =
+local term_refresh =
     vim.api.nvim_create_augroup("ChecktimeGroup", { clear = true })
 
-local function checktime()
-    if vim.bo.buftype == "nofile" then
-        return
-    end
-    if vim.fn.getcmdwintype() ~= "" then
-        return
-    end
-
-    vim.cmd("checktime")
-end
-
 -- Refresh on terminal exits; focus changes are covered by 'autoread' file watchers
-vim.api.nvim_create_autocmd(
-    { "TermClose", "TermLeave" },
-    {
-        group = checktime_group,
-        callback = checktime,
-    }
-)
-
--- Refresh after closing git commit messages or git rebase todo buffers
-vim.api.nvim_create_autocmd("FileType", {
-    group = checktime_group,
-    pattern = { "gitcommit", "gitrebase" },
-    callback = function(event)
-        vim.api.nvim_create_autocmd("BufUnload", {
-            buf = event.buf,
-            once = true,
-            callback = checktime,
-        })
-    end,
+vim.api.nvim_create_autocmd({ "TermClose", "TermLeave" }, {
+    group = term_refresh,
+    callback = function() vim.cmd.checktime() end,
 })
