@@ -26,7 +26,7 @@ M.diff_glyphs = {
 }
 
 --- @type table<boolean, table<vim.diagnostic.Severity, string>>
-M.lsp_diagnostic_glyphs = {
+M.diag_glyphs = {
     [true] = {
         [vim.diagnostic.severity.ERROR] = "",
         [vim.diagnostic.severity.WARN] = "",

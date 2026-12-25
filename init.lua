@@ -142,7 +142,7 @@ do
     vim.diagnostic.config({
         virtual_text = false,
         signs = {
-            text = require("config.utils").lsp_diagnostic_glyphs[vim.g.have_nerd_font],
+            text = require("config.utils").diag_glyphs[vim.g.have_nerd_font],
         },
         severity_sort = true,
     })
