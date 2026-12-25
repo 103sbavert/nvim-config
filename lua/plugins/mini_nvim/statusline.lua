@@ -50,9 +50,10 @@ local DIFF_SIGNS = vim.tbl_map(pad_glyph, UT.diff_glyphs[NERD_FONT])
 local FILENAME_BRIGHTNESS = 1.6
 
 --- `md-power_plug_outline`; nil keeps mini's text label without a Nerd Font
-local LSP_ICON = NERD_FONT and "\u{F1425}" or nil
+local LSP_ICON = NERD_FONT and "󱐥" or nil
+
 --- Mark per attached server (middle dot)
-local LSP_SERVER_MARK = "\u{B7}"
+local LSP_SERVER_MARK = "·"
 
 local DIAGNOSTIC_GLYPHS = UT.lsp_diagnostic_glyphs[NERD_FONT]
 
