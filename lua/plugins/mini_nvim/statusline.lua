@@ -59,7 +59,7 @@ local LSP_ICON = NERD_FONT and "󱐥" or nil
 --- Mark per attached server (middle dot)
 local LSP_SERVER_MARK = "·"
 
-local DIAGNOSTIC_GLYPHS = UT.lsp_diagnostic_glyphs[NERD_FONT]
+local DIAGNOSTIC_GLYPHS = vim.tbl_map(pad_glyph, UT.diag_glyphs[NERD_FONT])
 
 --- Badges shown, in this order, when buffer variable `var` is truthy. The
 --- variables are set by the modules that detect the state (`config.su`,
@@ -247,7 +247,7 @@ local DIAGNOSTIC_COUNTS = vim.tbl_map(function(name)
     local suffix = name:sub(1, 1) .. name:sub(2):lower() -- e.g. "Error"
     return {
         key = severity,
-        sign = DIAGNOSTIC_GLYPHS[severity] .. " ",
+        sign = DIAGNOSTIC_GLYPHS[severity],
         hl = "StatuslineDiagnostic" .. suffix,
         from = "Diagnostic" .. suffix,
     }
