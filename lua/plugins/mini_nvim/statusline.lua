@@ -43,6 +43,10 @@ local MODE_LABELS = {
 -- Softer, more orange variant of the Git logo color (#F05032)
 local GIT_LOGO_COLOR = "#E79055"
 
+--- @param g string any string glyph to pad
+--- @param dir? "start"|"end" position at which to add the padding
+local pad_glyph = function(g, dir) return dir == "end" and " " .. g or g .. " " end
+
 --- append ' ' (space) for padding
 local DIFF_SIGNS = vim.tbl_map(pad_glyph, UT.diff_glyphs[NERD_FONT])
 
