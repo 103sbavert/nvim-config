@@ -54,8 +54,9 @@ local function save(buf, target)
         return "error", "Sudo write failed: " .. write_err
     end
 
-    local pass =
-        vim.fn.inputsecret("Enter sudo password to save " .. target .. ": ")
+    local pass = vim.fn.inputsecret(
+        "Enter password to save " .. vim.fn.fnamemodify(target, ":t") .. ": "
+    )
     if pass == "" then
         vim.uv.fs_unlink(temp_path)
         return "cancel"
