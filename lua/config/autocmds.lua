@@ -199,11 +199,10 @@ vim.api.nvim_create_autocmd("FileType", {
                 return
             end
 
-            vim.cmd.write()
-
-            if vim.api.nvim_buf_is_valid(buf) then
-                pcall(vim.api.nvim_buf_delete, buf, { force = false })
-            end
+            vim.api.nvim_buf_call(buf, function()
+                vim.cmd.write()
+                vim.cmd.quit()
+            end)
         end, {
             buffer = buf,
             silent = true,
