@@ -39,8 +39,8 @@ return {
         },
         icons = { mappings = false },
         win = {
-            width = math.floor(vim.o.columns * 0.30),
-            height = { max = math.floor(vim.o.lines * 0.6) },
+            width = math.floor(vim.go.columns * 0.30),
+            height = { max = math.floor(vim.go.lines * 0.6) },
         },
         filter = function(mapping)
             return mapping.desc and vim.trim(mapping.desc) ~= "" -- exclude if no descripton is found

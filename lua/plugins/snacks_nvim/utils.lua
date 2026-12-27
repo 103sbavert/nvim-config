@@ -131,10 +131,8 @@ M.files_layout = {
     layout = {
         box = "horizontal",
         position = "float",
-        row = 1,
-        col = vim.o.columns - 2,
-        width = vim.o.columns - 2,
-        height = vim.o.lines - 2,
+        col = vim.go.columns - 2,
+        width = vim.go.columns - 2,
         border = "none",
         backdrop = false,
         {
@@ -144,7 +142,7 @@ M.files_layout = {
         },
         {
             box = "vertical",
-            width = math.floor(vim.o.columns * 0.24),
+            width = math.floor(vim.go.columns * 0.24),
             {
                 win = "input",
                 height = 1,
