@@ -158,7 +158,7 @@ local function label_matches()
 end
 
 vim.keymap.set(
-    { "n", "x" },
+    "n",
     "<C-n>",
     label_matches,
     { desc = "Label last search" }
