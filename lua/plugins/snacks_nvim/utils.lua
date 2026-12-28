@@ -118,7 +118,6 @@ local dropdown_layout = {
             border = true,
             title = "{title} {live} {flags}",
             title_pos = "center",
-            height = 0.5,
             { win = "input", height = 1, border = "bottom" },
             { win = "list", border = "none" },
         },
@@ -130,9 +129,10 @@ M.files_layout = {
     hidden = { "preview" },
     layout = {
         box = "horizontal",
-        position = "float",
-        col = vim.go.columns - 2,
-        width = vim.go.columns - 2,
+        col = -1,
+        row = 1,
+        height = function() return vim.go.lines - 2 end,
+        width = 0,
         border = "none",
         backdrop = false,
         {
@@ -142,7 +142,7 @@ M.files_layout = {
         },
         {
             box = "vertical",
-            width = math.floor(vim.go.columns * 0.24),
+            width = 0.24,
             {
                 win = "input",
                 height = 1,
