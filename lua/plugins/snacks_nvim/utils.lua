@@ -212,10 +212,9 @@ M.dropdown_input_conf = {
 --- regex-escaped into `search`. `false`: the picker filters its own items,
 --- so the query goes unescaped into `pattern`.
 
---- Targets offered by the `grep_opfunc` operator, in display order.
---- None of characters inside [,] accross all the optiosn must be present in
---- the rest of `GrepTarget.label` so pressing the char alone only filters the
---- option that has it
+--- Targets offered by the grep target picker, in display order.
+--- Mnemonics must not occur in any label. Otherwise, pressing a mnemonic
+--- alone may filter more than the corresponding option.
 --- @type GrepTarget[]
 local grep_targets = {
     {
