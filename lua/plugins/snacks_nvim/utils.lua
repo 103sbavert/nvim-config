@@ -102,6 +102,7 @@ function M.explorer_toggle_tree(p)
     p:refresh()
 end
 
+--- @module "snacks"
 --- @type snacks.picker.layout.Config
 local dropdown_layout = {
     layout = {
