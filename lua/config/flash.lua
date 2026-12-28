@@ -122,18 +122,25 @@ local function label_matches()
         return
     end
 
-    local hls = vim.v.hlsearch
+    local hlsearch = vim.v.hlsearch
     vim.v.hlsearch = 0
 
-    local labels, prefixes, width = draw(buf, matches)
-    vim.cmd.redraw()
+    local ok, target, replay = xpcall(function()
+        local labels, prefixes, width = draw(buf, matches)
+        vim.cmd.redraw()
+        return pick(labels, prefixes, width)
+    end, debug.traceback)
 
-    local ok, target, replay = pcall(pick, labels, prefixes, width)
-
-    vim.api.nvim_buf_clear_namespace(buf, NS, 0, -1)
-    vim.v.hlsearch = hls
+    local cleared, clear_error = pcall(vim.api.nvim_buf_clear_namespace, buf, NS, 0, -1)
+    vim.v.hlsearch = hlsearch
     if not ok then
+        if not cleared then
+            target = tostring(target) .. "\nCleanup error: " .. tostring(clear_error)
+        end
         error(target, 0)
+    end
+    if not cleared then
+        error(clear_error, 0)
     end
 
     if target then
