@@ -1,6 +1,6 @@
 FROM cgr.dev/chainguard/wolfi-base:latest
 
-ARG NVIM_VERSION=v0.11.4
+ARG NVIM_VERSION=v0.13.0
 ARG TS_VERSION=v0.25.10
 
 RUN apk add --no-cache git make build-base curl ca-certificates \

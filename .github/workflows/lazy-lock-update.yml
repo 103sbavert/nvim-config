@@ -15,9 +15,14 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    container: ghcr.io/103sbavert/nvim-lock-updater:v0.11.4
+    container: ghcr.io/103sbavert/nvim-lock-updater:v0.13.0
     steps:
       - uses: actions/checkout@v4
+
+      - name: Link workspace as Neovim config
+        run: |
+          mkdir -p "$HOME/.config"
+          ln -sfn "$GITHUB_WORKSPACE" "$HOME/.config/nvim"
 
       - name: Update and clean plugins
         run: nvim --headless "+Lazy! update" "+Lazy! clean" +qa
