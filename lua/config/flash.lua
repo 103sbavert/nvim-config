@@ -52,7 +52,13 @@ local function find_matches(buf, pat)
         if a.dr ~= b.dr then
             return a.dr < b.dr
         end
-        return a.dc < b.dc
+        if a.dc ~= b.dc then
+            return a.dc < b.dc
+        end
+        if a.row ~= b.row then
+            return a.row < b.row
+        end
+        return a.col < b.col
     end)
     return items
 end
