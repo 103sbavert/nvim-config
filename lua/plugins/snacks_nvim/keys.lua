@@ -99,14 +99,14 @@ return {
     },
     -- General Pickers
     {
-        "<leader>.",
+        "gl",
         function() Snacks.picker.resume() end,
-        desc = "[.] Last picker",
+        desc = "[l]ast picker",
     },
     {
-        "<Tab>p",
+        "<Tab><Tab>",
         function() Snacks.picker.pickers() end,
-        desc = "[p]ickers",
+        desc = "Pick a picker",
     },
     {
         "<Tab>c",
