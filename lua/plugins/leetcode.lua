@@ -1,6 +1,6 @@
 --- @type LazySpec
 return {
-    { "3rd/image.nvim", lazy = true },
+    { "3rd/image.nvim" },
     "kawre/leetcode.nvim",
     dependencies = {
         "nvim-lua/plenary.nvim",
