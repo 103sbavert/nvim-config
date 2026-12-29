@@ -5,7 +5,7 @@ return {
     -- them off the startup path
     event = "VeryLazy",
     dependencies = {
-        { "smart-splits-nvim/backend-tmux" },
+        "smart-splits-nvim/backend-tmux",
     },
     --- @type SmartSplitsSetupOpts
     opts = {
