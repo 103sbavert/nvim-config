@@ -132,7 +132,7 @@ return {
 
                 ss["move_cursor_" .. direction]()
             end, {
-                desc = "Window " .. direction,
+                desc = "Focus " .. direction,
             })
 
             -- C-S-h/j/k/l: resize
@@ -142,7 +142,7 @@ return {
                 modes,
                 resize_key,
                 ss["resize_" .. direction],
-                { desc = "Resize split " .. direction }
+                { desc = "Resize " .. direction }
             )
 
             -- M-S-h/j/k/l: swap buffers or tmux panes

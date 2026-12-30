@@ -1,17 +1,29 @@
-local function window_action(rhs)
-    return function()
-        if vim.is_callable(rhs) then
-            rhs()
-        end
+local wincmd = vim.cmd.wincmd
 
-        vim.schedule(
-            function() require("which-key").show({ keys = "<leader>w" }) end
-        )
+local show_w_menu = vim.schedule_wrap(
+    function() require("which-key").show({ keys = "<leader>w" }) end
+)
 
-        if type(rhs) == "string" then
+local function map_winmenu(lhs, rhs, desc, opts)
+    local is_str = type(rhs) == "string"
+    if not is_str and not vim.is_callable(rhs) then
+        error(string.format("map_winmenu: Invalid rhs %s", rhs))
+    end
+
+    local mapping = opts or {}
+
+    mapping[1] = lhs
+    mapping[2] = function()
+        show_w_menu()
+        if is_str then
             return rhs
         end
+        rhs()
     end
+    mapping.desc = desc
+    mapping.mode = mapping.mode or { "n", "x" }
+
+    return mapping
 end
 
 --- @type LazySpec
@@ -70,185 +82,133 @@ return {
             { "<leader>s", group = "[s]earch", mode = { "v", "n" } },
             { "<leader>l", group = "[l]SP", mode = { "v", "n" } },
             { "<leader>w", group = "[w]in & tabs", mode = { "n", "v" } },
-            {
+
+            map_winmenu(
                 "<leader>wp",
-                window_action("<M-p>"),
-                desc = "[p]revious Tab",
-                mode = "n",
-                silent = true,
-                expr = true,
-                remap = true,
-            },
-            {
+                "<M-p>",
+                "[p]revious Tab",
+                { mode = "n", expr = true, remap = true, silent = true }
+            ),
+            map_winmenu(
                 "<leader>wn",
-                window_action("<M-n>"),
-                desc = "[n]ext Tab",
-                mode = "n",
-                silent = true,
-                expr = true,
-                remap = true,
-            },
-            {
+                "<M-n>",
+                "[n]ext Tab",
+                { mode = "n", expr = true, remap = true, silent = true }
+            ),
+            map_winmenu(
                 "<leader>wo",
-                window_action("<M-o>"),
-                desc = "[o]pen New Tab",
-                mode = "n",
-                silent = true,
-                expr = true,
-                remap = true,
-            },
-            {
+                "<M-o>",
+                "[o]pen New Tab",
+                { mode = "n", expr = true, remap = true, silent = true }
+            ),
+            map_winmenu(
                 "<leader>wx",
-                window_action("<M-x>"),
-                desc = "E[x]it tab",
-                mode = "n",
-                silent = true,
-                expr = true,
-                remap = true,
-            },
-            {
+                "<M-x>",
+                "E[x]it tab",
+                { mode = "n", expr = true, remap = true, silent = true }
+            ),
+
+            map_winmenu(
                 "<leader>wv",
-                window_action(function() vim.cmd.vsplit() end),
-                desc = "Split [v]ertically",
-                mode = { "n", "x" },
-                silent = true,
-            },
-            {
+                function() wincmd("v") end,
+                "Split [v]ertically",
+                { silent = true }
+            ),
+            map_winmenu(
                 "<leader>ws",
-                window_action(function() vim.cmd.split() end),
-                desc = "Horizontal [s]plit",
-                mode = { "n", "x" },
-                silent = true,
-            },
-            {
+                function() wincmd("s") end,
+                "Horizontal [s]plit",
+                { silent = true }
+            ),
+            map_winmenu(
                 "<leader>we",
-                window_action(function() vim.cmd.wincmd("=") end),
-                desc = "[e]qualize splits",
-                mode = { "n", "x" },
-                silent = true,
-            },
+                function() wincmd("=") end,
+                "[e]qualize splits",
+                { silent = true }
+            ),
 
-            {
+            map_winmenu(
                 "<leader>wh",
-                window_action("<C-h>"),
-                desc = "Focus left",
-                mode = { "n", "x" },
-                silent = true,
-                expr = true,
-                remap = true,
-            },
-            {
+                function() wincmd("h") end,
+                "Focus left",
+                { silent = true }
+            ),
+            map_winmenu(
                 "<leader>wj",
-                window_action("<C-j>"),
-                desc = "Focus down",
-                mode = { "n", "x" },
-                silent = true,
-                expr = true,
-                remap = true,
-            },
-            {
+                function() wincmd("j") end,
+                "Focus down",
+                { silent = true }
+            ),
+            map_winmenu(
                 "<leader>wk",
-                window_action("<C-k>"),
-                desc = "Focus up",
-                mode = { "n", "x" },
-                silent = true,
-                expr = true,
-                remap = true,
-            },
-            {
+                function() wincmd("k") end,
+                "Focus up",
+                { silent = true }
+            ),
+            map_winmenu(
                 "<leader>wl",
-                window_action("<C-l>"),
-                desc = "Focus right",
-                mode = { "n", "x" },
-                silent = true,
-                expr = true,
-                remap = true,
-            },
+                function() wincmd("l") end,
+                "Focus right",
+                { silent = true }
+            ),
 
-            {
+            map_winmenu(
                 "<leader>wH",
-                window_action(
-                    function() require("smart-splits").resize_left() end
-                ),
-                desc = "Resize left",
-                mode = { "n", "x" },
-                silent = true,
-            },
-            {
+                function() wincmd("H") end,
+                "Resize left",
+                { silent = true }
+            ),
+            map_winmenu(
                 "<leader>wJ",
-                window_action(
-                    function() require("smart-splits").resize_down() end
-                ),
-                desc = "Resize down",
-                mode = { "n", "x" },
-                silent = true,
-            },
-            {
+                function() wincmd("J") end,
+                "Resize down",
+                { silent = true }
+            ),
+            map_winmenu(
                 "<leader>wK",
-                window_action(
-                    function() require("smart-splits").resize_up() end
-                ),
-                desc = "Resize up",
-                mode = { "n", "x" },
-                silent = true,
-            },
-            {
+                function() wincmd("K") end,
+                "Resize up",
+                { silent = true }
+            ),
+            map_winmenu(
                 "<leader>wL",
-                window_action(
-                    function() require("smart-splits").resize_right() end
-                ),
-                desc = "Resize right",
-                mode = { "n", "x" },
-                silent = true,
-            },
+                function() wincmd("L") end,
+                "Resize right",
+                { silent = true }
+            ),
 
-            {
+            map_winmenu(
                 "<leader>wq",
-                window_action("<M-q>"),
-                desc = "Close window",
-                mode = { "n", "x" },
-                silent = true,
-                expr = true,
-                remap = true,
-            },
+                "<M-q>",
+                "Close window",
+                { expr = true, remap = true, silent = true }
+            ),
 
             { "<leader>wm", group = "[m]ove/swap pane", mode = { "n", "v" } },
-            {
+            map_winmenu(
                 "<leader>wmh",
-                window_action("<M-S-h>"),
-                desc = "Swap left",
-                mode = { "n", "x" },
-                silent = true,
-                expr = true,
-                remap = true,
-            },
-            {
+                "<M-S-h>",
+                "Swap left",
+                { expr = true, remap = true, silent = true }
+            ),
+            map_winmenu(
                 "<leader>wmj",
-                window_action("<M-S-j>"),
-                desc = "Swap down",
-                mode = { "n", "x" },
-                silent = true,
-                expr = true,
-                remap = true,
-            },
-            {
+                "<M-S-j>",
+                "Swap down",
+                { expr = true, remap = true, silent = true }
+            ),
+            map_winmenu(
                 "<leader>wmk",
-                window_action("<M-S-k>"),
-                desc = "Swap up",
-                mode = { "n", "x" },
-                silent = true,
-                expr = true,
-                remap = true,
-            },
-            {
+                "<M-S-k>",
+                "Swap up",
+                { expr = true, remap = true, silent = true }
+            ),
+            map_winmenu(
                 "<leader>wml",
-                window_action("<M-S-l>"),
-                desc = "Swap right",
-                mode = { "n", "x" },
-                silent = true,
-                expr = true,
-                remap = true,
-            },
+                "<M-S-l>",
+                "Swap right",
+                { expr = true, remap = true, silent = true }
+            ),
 
             -- `<Tab>` prefix groups
             { "<Tab>g", group = "[g]it", mode = "n" },
