@@ -49,7 +49,7 @@ local function chezmoi_apply_aucmd_cb(args)
 
     state.track_buf(args.buf, buf_file)
 
-    local progress = UT.progress("Checking file...", { title = "Chezmoi" })
+    local progress = shared.progress("Checking file...", { title = "Chezmoi" })
 
     UT.async_run(function()
         local class = shared.classify_async(buf_file, { src_dir = src_dir })

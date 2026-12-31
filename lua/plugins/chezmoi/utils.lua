@@ -240,4 +240,41 @@ function M.populate_ft_cache(ft, src_file)
     end
 end
 
+--- @class ProgressHandle
+--- @field step fun(self: ProgressHandle, msg: string) Updates the displayed message.
+--- @field finish fun(self: ProgressHandle) Ends the progress report; idempotent.
+
+--- Creates a progress reporter. Wraps the UI backend so callers never touch it
+--- directly, and so updates are safe to trigger from fast-event contexts.
+--- @param msg string Initial message.
+--- @param opts? { title?: string, client?: string }
+--- @return ProgressHandle
+function M.progress(msg, opts)
+    local handle = require("fidget.progress").handle.create({
+        title = opts and opts.title or "Progress",
+        message = msg,
+        lsp_client = { name = opts and opts.client or "nvim" },
+        cancellable = false,
+    })
+
+    local finished = false
+
+    return {
+        step = function(_, m)
+            vim.schedule(function()
+                if not finished then
+                    handle.message = m
+                end
+            end)
+        end,
+        finish = function()
+            if finished then
+                return
+            end
+            finished = true
+            vim.schedule(function() handle:finish() end)
+        end,
+    }
+end
+
 return M

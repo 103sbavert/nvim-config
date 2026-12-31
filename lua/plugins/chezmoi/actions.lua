@@ -19,7 +19,7 @@ function M.apply(file, opts)
     end
 
     local UT = require("config.utils")
-    local progress = UT.progress("Applying...", { title = "Chezmoi" })
+    local progress = shared.progress("Applying...", { title = "Chezmoi" })
 
     UT.async_run(function()
         local is_src = opts.is_src
@@ -51,8 +51,8 @@ function M.edit(file)
         return
     end
 
-    local UT = require("config.utils")
-    local progress = UT.progress("Looking for source...", { title = "Chezmoi" })
+    local progress =
+        shared.progress("Looking for source...", { title = "Chezmoi" })
 
     edit_cmd.edit(file, function(res)
         progress:finish()
