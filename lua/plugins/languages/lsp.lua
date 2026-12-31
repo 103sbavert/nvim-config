@@ -26,7 +26,6 @@ return {
     {
         "neovim/nvim-lspconfig",
         dependencies = {
-            "config.utils",
             "j-hui/fidget.nvim",
             "williamboman/mason.nvim",
         },

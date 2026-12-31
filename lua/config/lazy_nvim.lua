@@ -118,16 +118,6 @@ local small_plugins = {
     },
 }
 
-local pseudo_plugins = {
-    {
-        name = "config.utils",
-        main = "config.utils",
-        dir = vim.fn.stdpath("config"),
-        lazy = true,
-        dependencies = "j-hui/fidget.nvim",
-    },
-}
-
 -- lazy.nvim resets 'runtimepath' on setup, dropping plugins already loaded by
 -- vim.pack (e.g. the colorscheme); lazy.nvim re-adds itself
 local vim_pack_paths = vim.iter(vim.pack.get(nil, { info = false }))
@@ -139,7 +129,6 @@ require("lazy").setup({
     --- @type LazySpec[]
     spec = {
         { import = "plugins" },
-        pseudo_plugins,
         small_plugins,
     },
     defaults = {
