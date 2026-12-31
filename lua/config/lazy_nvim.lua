@@ -17,7 +17,6 @@ local su_skip = {
     ["nvim-dap"] = true,
     ["nvim-dap-view"] = true,
     ["nvim-dap-virtual-text"] = true,
-    ["obsidian.nvim"] = true,
     ["typst-preview.nvim"] = true,
 }
 
