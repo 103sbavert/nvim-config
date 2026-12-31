@@ -4,6 +4,9 @@
 --- @type function(modes: string|string[], lhs: string, rhs: string|function, opts?: vim.keymap.set.Opts)
 local map = function(mode, lhs, rhs, opts) vim.keymap.set(mode, lhs, rhs, opts) end
 
+--- prevent misstypes 'q:' and 'q<macro>'
+map("n", "q", "<Nop>")
+
 -- Clear highlights on search when pressing <Esc> in normal mode
 map("n", "<Esc>", "<cmd>nohlsearch<CR>")
 
@@ -103,7 +106,9 @@ end, { silent = true, desc = "E[x]it tab" })
 
 --- @param win integer
 --- @return boolean
-local function is_float(win) return vim.api.nvim_win_get_config(win).relative ~= "" end
+local function is_float(win)
+    return vim.api.nvim_win_get_config(win).relative ~= ""
+end
 
 map({ "n", "i", "v", "t" }, "<M-q>", function()
     -- Floating windows (notifications, popups) are not splits: closing the last
